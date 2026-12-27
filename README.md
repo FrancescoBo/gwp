@@ -21,7 +21,12 @@ Dashboard delle emissioni climalteranti di origine umana, per settore e sottoset
 - FAO, FAOSTAT Emissions Totals (CC BY 4.0)
 - FAO, Pathways towards lower emissions, 2023 (CC BY-NC-SA 3.0 IGO)
 - JRC, EDGAR 2026: GHG emissions of all world countries, 2026 Report (CC BY 4.0; CO₂ IEA-EDGAR CC BY-NC-ND 4.0): https://edgar.jrc.ec.europa.eu/report_2026
+- Solazzo et al. 2021, incertezze di EDGAR (CC BY 4.0): https://doi.org/10.5194/acp-21-5655-2021
 - Global Carbon Project, Global Carbon Budget 2026 (preprint ESSD)
+
+## Incertezza
+
+I valori ± seguono la convenzione IPCC usata da UNEP: una percentuale fissa per gas, combinata in quadratura. Per settori e sottosettori sono calcolati dalla pagina e vanno letti come minimo; il confronto con l'analisi di Solazzo et al. (2021) è nella scheda «Fonti e metodo».
 
 ## Aggiornamento
 

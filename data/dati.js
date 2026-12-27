@@ -167,6 +167,22 @@ window.DATI = {
      "https://github.com/datasets/ghg-emissions-by-country/tree/38aeec60e70cf62d46b9cbf1d95047f53e85424d/archive/edgar"
     ]
    ]
+  },
+  "F8": {
+   "ente": "JRC, Commissione europea",
+   "breve": "Solazzo 2021",
+   "titolo": "Uncertainties in the EDGAR emission inventory of greenhouse gases (Atmos. Chem. Phys., 21, 5655–5683)",
+   "base": "Analisi dal basso dell'incertezza di EDGAR, anno 2015. Serve solo da confronto",
+   "gwp": "Intervallo al 95%",
+   "letto": "Testo del PDF, tabella 6, p. 5675",
+   "url": "https://doi.org/10.5194/acp-21-5655-2021",
+   "licenza": "CC BY 4.0",
+   "altri": [
+    [
+     "PDF",
+     "https://acp.copernicus.org/articles/21/5655/2021/acp-21-5655-2021.pdf"
+    ]
+   ]
   }
  },
  "macro": [
@@ -2584,7 +2600,9 @@ window.DATI = {
    "u": "Gt CO₂",
    "tipo": "Calcolato: 1,0 GtC × 3,664 (da carbonio a CO₂)",
    "url": "https://essd.copernicus.org/preprints/essd-2026-895/essd-2026-895.pdf#page=33",
-   "gruppo": "flussi"
+   "gruppo": "flussi",
+   "lo": 3.2976,
+   "hi": 4.0304
   },
   "gc_ita": {
    "nome": "Agricoltura itinerante, taglio",
@@ -2596,7 +2614,9 @@ window.DATI = {
    "u": "Gt CO₂",
    "tipo": "Calcolato: 1,0 GtC × 3,664 (da carbonio a CO₂)",
    "url": "https://essd.copernicus.org/preprints/essd-2026-895/essd-2026-895.pdf#page=33",
-   "gruppo": "flussi"
+   "gruppo": "flussi",
+   "lo": 2.9312,
+   "hi": 4.3968
   },
   "gc_leg": {
    "nome": "Prelievo di legno e gestione forestale",
@@ -2608,7 +2628,9 @@ window.DATI = {
    "u": "Gt CO₂",
    "tipo": "Calcolato: 0,4 GtC × 3,664 (da carbonio a CO₂)",
    "url": "https://essd.copernicus.org/preprints/essd-2026-895/essd-2026-895.pdf#page=33",
-   "gruppo": "flussi"
+   "gruppo": "flussi",
+   "lo": 0.3664,
+   "hi": 2.5648
   },
   "gc_tor": {
    "nome": "Torbiere drenate o bruciate",
@@ -2620,7 +2642,9 @@ window.DATI = {
    "u": "Gt CO₂",
    "tipo": "Calcolato: 0,2 GtC × 3,664 (da carbonio a CO₂)",
    "url": "https://essd.copernicus.org/preprints/essd-2026-895/essd-2026-895.pdf#page=33",
-   "gruppo": "flussi"
+   "gruppo": "flussi",
+   "lo": 0.7328,
+   "hi": 1.0992
   },
   "gc_veg": {
    "nome": "Altra vegetazione, conversione",
@@ -2632,7 +2656,9 @@ window.DATI = {
    "u": "Gt CO₂",
    "tipo": "Calcolato: 0,2 GtC × 3,664 (da carbonio a CO₂)",
    "url": "https://essd.copernicus.org/preprints/essd-2026-895/essd-2026-895.pdf#page=33",
-   "gruppo": "flussi"
+   "gruppo": "flussi",
+   "lo": 0.7328,
+   "hi": 0.7328
   },
   "gc_tra": {
    "nome": "Passaggi tra campi, pascoli e città",
@@ -2644,7 +2670,9 @@ window.DATI = {
    "u": "Gt CO₂",
    "tipo": "Calcolato: 0,1 GtC × 3,664 (da carbonio a CO₂)",
    "url": "https://essd.copernicus.org/preprints/essd-2026-895/essd-2026-895.pdf#page=34",
-   "gruppo": "flussi"
+   "gruppo": "flussi",
+   "lo": 0.0,
+   "hi": 0.3664
   },
   "gc_vri": {
    "nome": "Altra vegetazione, ricrescita",
@@ -2656,7 +2684,9 @@ window.DATI = {
    "u": "Gt CO₂",
    "tipo": "Calcolato: −0,2 GtC × 3,664 (da carbonio a CO₂)",
    "url": "https://essd.copernicus.org/preprints/essd-2026-895/essd-2026-895.pdf#page=33",
-   "gruppo": "flussi"
+   "gruppo": "flussi",
+   "lo": -0.7328,
+   "hi": -0.7328
   },
   "gc_rim": {
    "nome": "Rimboschimento e nuove foreste",
@@ -2668,7 +2698,9 @@ window.DATI = {
    "u": "Gt CO₂",
    "tipo": "Calcolato: −0,6 GtC × 3,664 (da carbonio a CO₂)",
    "url": "https://essd.copernicus.org/preprints/essd-2026-895/essd-2026-895.pdf#page=33",
-   "gruppo": "flussi"
+   "gruppo": "flussi",
+   "lo": -2.5648,
+   "hi": -1.4656
   },
   "gc_itr": {
    "nome": "Agricoltura itinerante, ricrescita",
@@ -2680,7 +2712,9 @@ window.DATI = {
    "u": "Gt CO₂",
    "tipo": "Calcolato: −0,8 GtC × 3,664 (da carbonio a CO₂)",
    "url": "https://essd.copernicus.org/preprints/essd-2026-895/essd-2026-895.pdf#page=33",
-   "gruppo": "flussi"
+   "gruppo": "flussi",
+   "lo": -3.2976,
+   "hi": -2.5648
   },
   "eg_CO2_agr": {
    "nome": "Agricoltura, CO₂",
@@ -3786,6 +3820,176 @@ window.DATI = {
     "d:x_car_CH4"
    ],
    "stima": 1
+  },
+  "pc_CO2": {
+   "nome": "Incertezza, CO₂ fossile",
+   "v": 0.08,
+   "anno": "2025",
+   "fonte": "F1",
+   "dove": "File «appendix-uncertainties», foglio «data», cella D2",
+   "perim": "Intervallo al 90% intorno al valore centrale",
+   "u": "%",
+   "tipo": "Pubblicato",
+   "estratto": "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/unep2026_uncertainties.csv#L2",
+   "url": "https://github.com/lambwf/UNEP-Gap-Report-2026-Chapter-2/blob/d273168c9ed09e9507be892cf7b291908f426a59/results/standard/UNEP-EGR-2026-appendix-uncertainties.xlsx"
+  },
+  "pc_LUC": {
+   "nome": "Incertezza, CO₂ da uso del suolo",
+   "v": 0.7,
+   "anno": "2025",
+   "fonte": "F1",
+   "dove": "File «appendix-uncertainties», foglio «data», cella D6",
+   "perim": "Intervallo al 90% intorno al valore centrale",
+   "u": "%",
+   "tipo": "Pubblicato",
+   "estratto": "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/unep2026_uncertainties.csv#L6",
+   "url": "https://github.com/lambwf/UNEP-Gap-Report-2026-Chapter-2/blob/d273168c9ed09e9507be892cf7b291908f426a59/results/standard/UNEP-EGR-2026-appendix-uncertainties.xlsx"
+  },
+  "pc_CH4": {
+   "nome": "Incertezza, metano",
+   "v": 0.3,
+   "anno": "2025",
+   "fonte": "F1",
+   "dove": "File «appendix-uncertainties», foglio «data», cella D3",
+   "perim": "Intervallo al 90% intorno al valore centrale",
+   "u": "%",
+   "tipo": "Pubblicato",
+   "estratto": "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/unep2026_uncertainties.csv#L3",
+   "url": "https://github.com/lambwf/UNEP-Gap-Report-2026-Chapter-2/blob/d273168c9ed09e9507be892cf7b291908f426a59/results/standard/UNEP-EGR-2026-appendix-uncertainties.xlsx"
+  },
+  "pc_N2O": {
+   "nome": "Incertezza, N₂O",
+   "v": 0.6,
+   "anno": "2025",
+   "fonte": "F1",
+   "dove": "File «appendix-uncertainties», foglio «data», cella D4",
+   "perim": "Intervallo al 90% intorno al valore centrale",
+   "u": "%",
+   "tipo": "Pubblicato",
+   "estratto": "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/unep2026_uncertainties.csv#L4",
+   "url": "https://github.com/lambwf/UNEP-Gap-Report-2026-Chapter-2/blob/d273168c9ed09e9507be892cf7b291908f426a59/results/standard/UNEP-EGR-2026-appendix-uncertainties.xlsx"
+  },
+  "pc_F": {
+   "nome": "Incertezza, gas fluorurati",
+   "v": 0.3,
+   "anno": "2025",
+   "fonte": "F1",
+   "dove": "File «appendix-uncertainties», foglio «data», cella D5",
+   "perim": "Intervallo al 90% intorno al valore centrale",
+   "u": "%",
+   "tipo": "Pubblicato",
+   "estratto": "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/unep2026_uncertainties.csv#L5",
+   "url": "https://github.com/lambwf/UNEP-Gap-Report-2026-Chapter-2/blob/d273168c9ed09e9507be892cf7b291908f426a59/results/standard/UNEP-EGR-2026-appendix-uncertainties.xlsx"
+  },
+  "so_ene_su": {
+   "nome": "Energia, margine superiore",
+   "v": 0.159,
+   "anno": "2015",
+   "fonte": "F8",
+   "dove": "Tabella 6, p. 5675, riga «Energia»",
+   "perim": "Intervallo al 95%, CO₂, metano e N₂O",
+   "u": "%",
+   "tipo": "Pubblicato",
+   "pm": 1
+  },
+  "so_ene_giu": {
+   "nome": "Energia, margine inferiore",
+   "v": -0.128,
+   "anno": "2015",
+   "fonte": "F8",
+   "dove": "Tabella 6, p. 5675, riga «Energia»",
+   "perim": "Intervallo al 95%, CO₂, metano e N₂O",
+   "u": "%",
+   "tipo": "Pubblicato",
+   "pm": 1
+  },
+  "so_pro_su": {
+   "nome": "Processi industriali, margine superiore",
+   "v": 0.221,
+   "anno": "2015",
+   "fonte": "F8",
+   "dove": "Tabella 6, p. 5675, riga «Processi industriali»",
+   "perim": "Intervallo al 95%, CO₂, metano e N₂O",
+   "u": "%",
+   "tipo": "Pubblicato",
+   "pm": 1
+  },
+  "so_pro_giu": {
+   "nome": "Processi industriali, margine inferiore",
+   "v": -0.21899999999999997,
+   "anno": "2015",
+   "fonte": "F8",
+   "dove": "Tabella 6, p. 5675, riga «Processi industriali»",
+   "perim": "Intervallo al 95%, CO₂, metano e N₂O",
+   "u": "%",
+   "tipo": "Pubblicato",
+   "pm": 1
+  },
+  "so_agr_su": {
+   "nome": "Agricoltura, margine superiore",
+   "v": 1.181,
+   "anno": "2015",
+   "fonte": "F8",
+   "dove": "Tabella 6, p. 5675, riga «Agricoltura»",
+   "perim": "Intervallo al 95%, CO₂, metano e N₂O",
+   "u": "%",
+   "tipo": "Pubblicato",
+   "pm": 1
+  },
+  "so_agr_giu": {
+   "nome": "Agricoltura, margine inferiore",
+   "v": -0.902,
+   "anno": "2015",
+   "fonte": "F8",
+   "dove": "Tabella 6, p. 5675, riga «Agricoltura»",
+   "perim": "Intervallo al 95%, CO₂, metano e N₂O",
+   "u": "%",
+   "tipo": "Pubblicato",
+   "pm": 1
+  },
+  "so_rif_su": {
+   "nome": "Rifiuti, margine superiore",
+   "v": 0.862,
+   "anno": "2015",
+   "fonte": "F8",
+   "dove": "Tabella 6, p. 5675, riga «Rifiuti»",
+   "perim": "Intervallo al 95%, CO₂, metano e N₂O",
+   "u": "%",
+   "tipo": "Pubblicato",
+   "pm": 1
+  },
+  "so_rif_giu": {
+   "nome": "Rifiuti, margine inferiore",
+   "v": -0.8240000000000001,
+   "anno": "2015",
+   "fonte": "F8",
+   "dove": "Tabella 6, p. 5675, riga «Rifiuti»",
+   "perim": "Intervallo al 95%, CO₂, metano e N₂O",
+   "u": "%",
+   "tipo": "Pubblicato",
+   "pm": 1
+  },
+  "so_tot_su": {
+   "nome": "Totale, senza uso del suolo, margine superiore",
+   "v": 0.196,
+   "anno": "2015",
+   "fonte": "F8",
+   "dove": "Tabella 6, p. 5675, riga «Totale, senza uso del suolo»",
+   "perim": "Intervallo al 95%, CO₂, metano e N₂O",
+   "u": "%",
+   "tipo": "Pubblicato",
+   "pm": 1
+  },
+  "so_tot_giu": {
+   "nome": "Totale, senza uso del suolo, margine inferiore",
+   "v": -0.154,
+   "anno": "2015",
+   "fonte": "F8",
+   "dove": "Tabella 6, p. 5675, riga «Totale, senza uso del suolo»",
+   "perim": "Intervallo al 95%, CO₂, metano e N₂O",
+   "u": "%",
+   "tipo": "Pubblicato",
+   "pm": 1
   }
  }
 };

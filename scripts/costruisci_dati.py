@@ -70,6 +70,8 @@ FONTI = {
                gwp="GWP100, AR5; qui convertito in AR6", letto="File dati originale (xlsx), foglio «GHG_by_sector_and_country», letto dalla copia integrale nel repository datasets/ghg-emissions-by-country",
                url="https://edgar.jrc.ec.europa.eu/report_2026", licenza="CC BY 4.0; la CO₂ IEA-EDGAR è CC BY-NC-ND 4.0",
                altri=[["File dati (xlsx)", "https://edgar.jrc.ec.europa.eu/booklet/EDGAR_2026_GHG_booklet_2026.xlsx"], ["Copia su GitHub", "https://github.com/datasets/ghg-emissions-by-country/tree/38aeec60e70cf62d46b9cbf1d95047f53e85424d/archive/edgar"]]),
+    "F8": dict(ente="JRC, Commissione europea", breve="Solazzo 2021", titolo="Uncertainties in the EDGAR emission inventory of greenhouse gases (Atmos. Chem. Phys., 21, 5655–5683)", base="Analisi dal basso dell'incertezza di EDGAR, anno 2015. Serve solo da confronto",
+               gwp="Intervallo al 95%", letto="Testo del PDF, tabella 6, p. 5675", url="https://doi.org/10.5194/acp-21-5655-2021", licenza="CC BY 4.0", altri=[["PDF", "https://acp.copernicus.org/articles/21/5655/2021/acp-21-5655-2021.pdf"]]),
 }
 
 # ------------------------------------------------------------------ F1: serie
@@ -146,9 +148,9 @@ SERIE["g_inv"] = dict(sg("CO2 LULUCF (national inventory)"), nome="LULUCF second
 D = {}
 
 
-def dato(i, nome, v, anno, fonte, dove, perim, u="Gt CO₂eq", tipo="Pubblicato", estratto=None, url=None, gruppo=None, desc=None, inp=None, stima=None):
+def dato(i, nome, v, anno, fonte, dove, perim, u="Gt CO₂eq", tipo="Pubblicato", estratto=None, url=None, gruppo=None, desc=None, inp=None, stima=None, lo=None, hi=None):
     assert i not in D, i
-    D[i] = {k: x for k, x in dict(nome=nome, v=v, anno=anno, fonte=fonte, dove=dove, perim=perim, u=u, tipo=tipo, estratto=estratto, url=url, gruppo=gruppo, desc=desc, inp=inp, stima=stima).items() if x is not None}
+    D[i] = {k: x for k, x in dict(nome=nome, v=v, anno=anno, fonte=fonte, dove=dove, perim=perim, u=u, tipo=tipo, estratto=estratto, url=url, gruppo=gruppo, desc=desc, inp=inp, stima=stima, lo=lo, hi=hi).items() if x is not None}
 
 
 # F3 IEA (Mt CO2, tabella A.4a, colonna 2024)
@@ -215,12 +217,13 @@ for i, n, q in [("bov", "Bovini", 62), ("sui", "Suini", 14), ("pol", "Polli", 9)
     dato("gl_" + i, n, 6.2 * q / 100, "2015", "F5", f"p. 4: quota {q}%, applicata al totale di 6,2 Gt della stessa pagina", "Intera filiera dell'allevamento", tipo=f"Calcolato: {q}% × 6,2 Gt", gruppo="specie")
 
 # F6 GCB
+RANGE = {k: v for k, v in {'def': (0.9, 1.1), 'ita': (0.8, 1.2), 'leg': (0.1, 0.7), 'tor': (0.2, 0.3), 'veg': (0.2, 0.2), 'tra': (0, 0.1), 'vri': (-0.2, -0.2), 'rim': (-0.7, -0.4), 'itr': (-0.9, -0.7)}.items()}  # GtC/anno, tra parentesi quadre nella fonte
 for i, n, c, ri, pg in [
     ("def", "Deforestazione permanente", 1.0, "1108–1109", 33), ("ita", "Agricoltura itinerante, taglio", 1.0, "1110–1111", 33), ("leg", "Prelievo di legno e gestione forestale", .4, "1116–1117", 33),
     ("tor", "Torbiere drenate o bruciate", .2, "1117–1118", 33), ("veg", "Altra vegetazione, conversione", .2, "1110", 33), ("tra", "Passaggi tra campi, pascoli e città", .1, "1119", 34),
     ("vri", "Altra vegetazione, ricrescita", -.2, "1114", 33), ("rim", "Rimboschimento e nuove foreste", -.6, "1112–1113", 33), ("itr", "Agricoltura itinerante, ricrescita", -.8, "1114–1115", 33)]:
     t = str(c).replace(".", ",").replace("-", "−")
-    dato("gc_" + i, n, round(c * 3.664, 4), "media 2016–2025", "F6", f"Sezione 3.2.2, p. {pg}, righe {ri}: {t} GtC/anno", "Solo CO₂, modelli bookkeeping", u="Gt CO₂", tipo=f"Calcolato: {t} GtC × 3,664 (da carbonio a CO₂)", gruppo="flussi", url=GCB + f"#page={pg}")
+    dato("gc_" + i, n, round(c * 3.664, 4), "media 2016–2025", "F6", f"Sezione 3.2.2, p. {pg}, righe {ri}: {t} GtC/anno", "Solo CO₂, modelli bookkeeping", u="Gt CO₂", tipo=f"Calcolato: {t} GtC × 3,664 (da carbonio a CO₂)", gruppo="flussi", lo=round(RANGE[i][0] * 3.664, 4), hi=round(RANGE[i][1] * 3.664, 4), url=GCB + f"#page={pg}")
 
 # ------------------------------------------------------------------ incrocio sottosettore x gas, 2025
 e = fogli(EDGAR)["GHG_by_sector_and_country"]
@@ -307,6 +310,16 @@ x("raf", "N2O", A6("N2O", "com"), "N₂O di tutto il settore, attribuito alle ra
 alt = [b for b in BL if (b, "CH4") in X]
 x("car", "CH4", U["g_ch4"] - sum(X[b, "CH4"] for b in alt), "metano mondiale UNEP meno quello di tutte le altre voci", [s25("g_ch4")] + [f"d:x_{b}_CH4" for b in alt], True)
 for b in ("oil", "raf", "car"): resto(b, True)
+# percentuali di incertezza per gas (convenzione IPCC AR6, usata da UNEP)
+for i, k in (("CO2", "CO2 Fossil"), ("LUC", "CO2 LULUCF"), ("CH4", "CH4"), ("N2O", "N2O"), ("F", "F-gases")):
+    n, z = next((n, z) for n, z in enumerate(inc, 1) if z[1] == k)
+    dato("pc_" + i, "Incertezza, " + {"CO2": "CO₂ fossile", "LUC": "CO₂ da uso del suolo", "CH4": "metano", "N2O": "N₂O", "F": "gas fluorurati"}[i], z[3], "2025", "F1", f"File «appendix-uncertainties», foglio «data», cella D{n}",
+         "Intervallo al 90% intorno al valore centrale", u="%", estratto=REPO + f"unep2026_uncertainties.csv#L{n}", url=GU + F_INC)
+# confronto: Solazzo et al. 2021, tabella 6
+for i, n, su, giu in (("ene", "Energia", 15.9, 12.8), ("pro", "Processi industriali", 22.1, 21.9), ("agr", "Agricoltura", 118.1, 90.2), ("rif", "Rifiuti", 86.2, 82.4), ("tot", "Totale, senza uso del suolo", 19.6, 15.4)):
+    for z, v, t in (("su", su, "margine superiore"), ("giu", -giu, "margine inferiore")):
+        dato(f"so_{i}_{z}", f"{n}, {t}", v / 100, "2015", "F8", f"Tabella 6, p. 5675, riga «{n}»", "Intervallo al 95%, CO₂, metano e N₂O", u="%")
+        D[f"so_{i}_{z}"]["pm"] = 1
 INCROCIO = [dict(id=b, nome=n, micro=mm, macro=SERIE[mm[0]]["macro"], gas=[g for g in ("CO2", "CH4", "N2O", "F") if X.get((b, g), 0) > 1e-9]) for b, (n, mm) in BL.items()]
 for g, u in (("CO2", U["g_co2"] + U["g_luc"]), ("CH4", U["g_ch4"]), ("N2O", U["g_n2o"]), ("F", U["g_fg"])):
     t = sum(v for (b, h), v in X.items() if h == g)
