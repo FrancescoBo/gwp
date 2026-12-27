@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emissioni globali di gas serra</title>
+<meta name="description" content="Le emissioni climalteranti di origine umana per settore e sottosettore. Ogni numero rimanda alla sua fonte.">
+<link rel="stylesheet" href="assets/stile.css">
+</head>
+<body>
+<header class="testa">
+  <div class="largo">
+    <h1>Emissioni globali di gas serra</h1>
+    <p class="agg">Aggiornata al <span id="agg"></span>. Tocca un numero per vederne l'origine, <span class="chip finto">fonte ↗</span> per aprirla.</p>
+    <nav role="tablist" aria-label="Sezioni">
+      <a role="tab" href="#oggi" id="t-oggi">Oggi</a>
+      <a role="tab" href="#trend" id="t-trend">Trend</a>
+      <a role="tab" href="#cibo" id="t-cibo">Cibo e suolo</a>
+      <a role="tab" href="#fonti" id="t-fonti">Fonti e metodo</a>
+    </nav>
+  </div>
+</header>
+<main class="largo">
+  <section id="p-oggi" role="tabpanel" aria-labelledby="t-oggi"></section>
+  <section id="p-trend" role="tabpanel" aria-labelledby="t-trend" hidden></section>
+  <section id="p-cibo" role="tabpanel" aria-labelledby="t-cibo" hidden></section>
+  <section id="p-fonti" role="tabpanel" aria-labelledby="t-fonti" hidden></section>
+</main>
+<div id="tip" aria-hidden="true"></div>
+<dialog id="scheda" aria-labelledby="sch-t"></dialog>
+<script src="data/dati.js"></script>
+<script src="assets/pagina.js"></script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+# Emissioni globali di gas serra
+
+Dashboard delle emissioni climalteranti di origine umana, per settore e sottosettore. Ogni numero rimanda alla sua fonte.
+
+**Pagina:** https://francescobo.github.io/gwp/
+
+## Contenuto
+
+| Percorso | Cosa contiene |
+|---|---|
+| `index.html`, `assets/` | La pagina. Nessuna libreria esterna |
+| `data/dati.js` | I dati, ciascuno con fonte, foglio e cella. Generato: non modificare a mano |
+| `data/estratti/` | Copie in csv delle righe originali, per leggerle senza scaricare i file |
+| `scripts/costruisci_dati.py` | Genera i dati dai file originali e si ferma se le somme non quadrano |
+
+## Fonti
+
+- UNEP, Emissions Gap Report 2026, cap. 2 (dati EDGAR 2026 e Global Carbon Budget, elaborati da W. F. Lamb): https://github.com/lambwf/UNEP-Gap-Report-2026-Chapter-2
+- IPCC, AR6 WGIII, cap. 2: https://github.com/mcc-apsis/AR6-Emissions-trends-and-drivers
+- IEA, World Energy Outlook 2025, Annex A (CC BY 4.0)
+- FAO, FAOSTAT Emissions Totals (CC BY 4.0)
+- FAO, Pathways towards lower emissions, 2023 (CC BY-NC-SA 3.0 IGO)
+- Global Carbon Project, Global Carbon Budget 2026 (preprint ESSD)
+
+## Aggiornamento
+
+UNEP pubblica i dati ogni anno in autunno, finora in un nuovo repository.
+
+1. Clonare i due repository indicati sopra (o la loro nuova edizione).
+2. In `scripts/costruisci_dati.py` aggiornare nomi dei file, codici di versione, anno finale e valori letti da PDF.
+3. Eseguire `python scripts/costruisci_dati.py CARTELLA_UNEP CARTELLA_IPCC` (serve `openpyxl`).
