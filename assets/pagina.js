@@ -405,9 +405,9 @@ function nettoTab() {
   const des = `<div class="pt" style="height:${TS}px">Forzanti radiative, W/m²</div>` + VOCI.map(k => `<div class="pv" data-k="${k}" style="height:${RH}px"><span>${D.erf[k].nome}</span><span class="nota">${num(`e:${k}:${Y}`, 2, piu(erf(k, Y).v))}</span></div>`).join('');
   $('#p-netto').innerHTML = `
   <div class="blocco"><h2>Quanto scalda e quanto raffredda</h2>
-    <p>La forzante radiativa misura quanta energia in più, o in meno, le attività umane fanno trattenere alla Terra rispetto al 1750. È il bilancio usato dall'IPCC: mette gas e aerosol sulla stessa scala.</p>
+    <div class="cascsu"><div id="casctot"></div><div class="anno"><label for="fan">Anno</label><input id="fan" type="range" min="${PRI}" max="${Y}" value="${Y}"><output id="fano" for="fan">${Y}</output></div></div>
     <div id="casc"></div>
-    <div class="anno"><label for="fan">Anno</label><input id="fan" type="range" min="${PRI}" max="${Y}" value="${Y}"><output id="fano" for="fan">${Y}</output></div>
+    <p>La forzante radiativa misura quanta energia in più, o in meno, le attività umane fanno trattenere alla Terra rispetto al 1750. È il bilancio usato dall'IPCC: mette gas e aerosol sulla stessa scala.</p>
     <p>Dal ${PRI} il totale è salito da ${num(`e:tot:${PRI}`, 2, '+')} a ${num(`e:tot:${Y}`, 2, '+')} W/m². I gas sono aumentati e il raffreddamento degli aerosol si è ridotto, da ${num(`e:aer:${PRI}`)} a ${num(`e:aer:${Y}`)}. ${chip(`e:tot:${Y}`)}</p>
     <p class="nota">Le lineette sono l'intervallo dal 5° al 95° percentile. Le cause naturali restano fuori dal totale: nel ${Y} il sole vale ${num(`e:sol:${Y}`, 2, '+')} W/m² e i vulcani ${num(`e:vul:${Y}`, 2, '+')}, rispetto alla media di lungo periodo.</p></div>
   <div class="blocco"><h2>Dalla torta alle forzanti</h2>
@@ -440,12 +440,12 @@ function nettoTab() {
     const px = v => `${(Math.max(0, Math.min(MX, v)) / MX * 100).toFixed(2)}%`, gri = [0, 1, 2, 3, 4].map(g => `<s style="left:${px(g)}"></s>`).join(''); let c = 0;
     const riga = (k, i) => {
       const d = erf(k, y), tot = k === 'tot', da = tot ? 0 : c, a = da + d.v; if (!tot) c = a;
-      return `<div class="barra"><div>${tot ? '<b>' + d.nome.replace(', forzante', '') + '</b>' : D.erf[k].nome}</div><div class="t">${gri}<i style="left:${px(Math.min(da, a))};width:calc(${px(Math.max(da, a))} - ${px(Math.min(da, a))});background:${tot ? 'var(--ink)' : d.v < 0 ? 'var(--meno)' : 'var(--piu)'}"></i><u style="left:${px(da + d.lo)};width:calc(${px(da + d.hi)} - ${px(da + d.lo)})"></u>${tot ? '' : `<em style="left:${px(a)}"></em>`}</div><div class="val">${num(`e:${k}:${y}`, 2, d.v > 0 ? '+' : '')}<br><span class="nota">${tra(`e:${k}:${y}`, 2)}</span></div>${chip(`e:${k}:${y}`)}</div>`;
+      return `<div class="barra"><div>${tot ? '<b>' + d.nome.replace(', forzante', '') + '</b>' : D.erf[k].nome}</div><div class="t">${gri}<i style="left:${px(Math.min(da, a))};width:calc(${px(Math.max(da, a))} - ${px(Math.min(da, a))});background:${tot ? 'var(--ink)' : d.v < 0 ? 'var(--meno)' : 'var(--piu)'}"></i><u style="left:${px(da + d.lo)};width:calc(${px(da + d.hi)} - ${px(da + d.lo)})"></u>${tot ? '' : `<em style="left:${px(a)}"></em>`}</div><div class="val">${num(`e:${k}:${y}`, 2, d.v > 0 ? '+' : '')}<span class="nota">${tra(`e:${k}:${y}`, 2)}</span></div>${chip(`e:${k}:${y}`)}</div>`;
     };
     $('#fano').textContent = y;
-    $('#casc').innerHTML = `<div class="eroe">${num(`e:tot:${y}`, 2, '+')}<span class="u">W/m² nel ${y} rispetto al 1750, ${tra(`e:tot:${y}`, 2)}</span></div>
-    <p class="nota">Ciò che scalda: ${num(`c:cal${y}`, 2, '+')}. Ciò che raffredda: ${num(`c:fre${y}`)}, di cui ${num(`e:aer:${y}`)} dagli aerosol.</p>
-    <div class="barre conint casc">${[...VOCI, 'tot'].map(riga).join('')}<div class="barra asse" aria-hidden="true"><div></div><div class="t">${[0, 1, 2, 3, 4].map(g => `<span style="left:${px(g)}">${g}${g === 4 ? ' W/m²' : ''}</span>`).join('')}</div><div class="val"></div><span class="chip" style="visibility:hidden">IGCC 2025 ↗</span></div></div>`;
+    $('#casctot').innerHTML = `<div class="eroe">${num(`e:tot:${y}`, 2, '+')}<span class="u">W/m² nel ${y} rispetto al 1750, ${tra(`e:tot:${y}`, 2)}</span></div>
+    <p class="nota">Ciò che scalda: ${num(`c:cal${y}`, 2, '+')}. Ciò che raffredda: ${num(`c:fre${y}`)}, di cui ${num(`e:aer:${y}`)} dagli aerosol.</p>`;
+    $('#casc').innerHTML = `<div class="barre conint casc">${[...VOCI, 'tot'].map(riga).join('')}<div class="barra asse" aria-hidden="true"><div></div><div class="t">${[0, 1, 2, 3, 4].map(g => `<span style="left:${px(g)}">${g}${g === 4 ? ' W/m²' : ''}</span>`).join('')}</div><div class="val"></div><span class="chip" style="visibility:hidden">IGCC 2025 ↗</span></div></div>`;
   };
   const pon = $('#ponte'); let scelto = null;
   $$('.nome', pon).forEach(b => b.addEventListener('click', () => {
