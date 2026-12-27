@@ -1,11 +1,10 @@
 """Genera data/dati.js e data/estratti/*.csv dai file originali.
 
 Uso:
-  python scripts/costruisci_dati.py CARTELLA_REPO_UNEP CARTELLA_REPO_IPCC FILE_EDGAR_XLSX CARTELLA_IGCC CARTELLA_AR6_CAP7
+  python scripts/costruisci_dati.py CARTELLA_REPO_UNEP CARTELLA_REPO_IPCC FILE_EDGAR_XLSX CARTELLA_IGCC
 
 FILE_EDGAR_XLSX e' EDGAR_2026_GHG_booklet_2026.xlsx, da https://edgar.jrc.ec.europa.eu/report_2026
 CARTELLA_IGCC: https://github.com/ClimateIndicator/data
-CARTELLA_AR6_CAP7: https://github.com/chrisroadmap/ar6
 Gli altri due repository sono:
   https://github.com/lambwf/UNEP-Gap-Report-2026-Chapter-2
   https://github.com/mcc-apsis/AR6-Emissions-trends-and-drivers
@@ -16,7 +15,7 @@ from pathlib import Path
 import openpyxl
 from openpyxl.utils import get_column_letter as L
 
-UNEP, IPCC, EDGAR, IGCC, AR6 = (Path(a) for a in sys.argv[1:6])
+UNEP, IPCC, EDGAR, IGCC = (Path(a) for a in sys.argv[1:5])
 QUI = Path(__file__).resolve().parent.parent
 EST = QUI / "data" / "estratti"
 REPO = "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/"
@@ -76,17 +75,12 @@ FONTI = {
                gwp="Intervallo al 95%", letto="Testo del PDF, tabella 6, p. 5675", url="https://doi.org/10.5194/acp-21-5655-2021", licenza="CC BY 4.0", altri=[["PDF", "https://acp.copernicus.org/articles/21/5655/2021/acp-21-5655-2021.pdf"]]),
     "F9": dict(ente="IGCC", breve="IGCC 2025", titolo="Indicators of Global Climate Change 2025: forzante radiativa effettiva dal 1750", base="Aggiornamento annuale degli indicatori con i metodi dell'AR6 (Forster et al., 2026)", gwp="W/m²",
                letto="File dati originali (csv)", url="https://github.com/ClimateIndicator/data/tree/d9726573dccd9381652432b58b38f670af493c1c/data/base", licenza="CC BY 4.0", altri=[["Articolo", "https://essd.copernicus.org/articles/18/3889/2026/"]]),
-    "F10": dict(ente="IPCC", breve="IPCC AR6 WG1", titolo="AR6, Gruppo di lavoro I, capitolo 7, tabella 7.SM.7: metriche di emissione", base="AGWP: forzante accumulata in 20 o 100 anni da un chilogrammo emesso", gwp="AGWP e GWP, AR6",
-               letto="File dati originale (csv) dell'autore del capitolo; valori della CO₂ ricontrollati sul PDF", url="https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_Chapter07_SM.pdf", licenza="Citare IPCC",
-               altri=[["File dati (csv)", "https://github.com/chrisroadmap/ar6/blob/24f279260fc2d1ebd09b2bd4114f2be11859e925/data_output/7sm/metrics_supplement_cleaned.csv"]]),
-    "F11": dict(ente="Agenzia europea dell'ambiente", breve="EEA", titolo="Atmospheric greenhouse gas concentrations", base="Concentrazione totale in CO₂ equivalente, aerosol compresi", gwp="ppm di CO₂ equivalente", letto="Testo della pagina",
-               url="https://www.eea.europa.eu/en/analysis/indicators/atmospheric-greenhouse-gas-concentrations", licenza="CC BY 4.0", altri=[]),
-    "F12": dict(ente="Jenkins et al.", breve="Jenkins 2018", titolo="Framing Climate Goals in Terms of Cumulative CO2-Forcing-Equivalent Emissions (Geophys. Res. Lett.)", base="Emissioni «forcing-equivalent», aerosol compresi", gwp="CO₂-fe", letto="Abstract",
-               url="https://doi.org/10.1002/2017GL076173", licenza="Citare gli autori", altri=[]),
-    "F13": dict(ente="npj Climate and Atmospheric Science", breve="npj 2021", titolo="Quantifying non-CO2 contributions to remaining carbon budgets", base="Contributo degli aerosol al bilancio di carbonio residuo", gwp="CO₂-fe", letto="Testo dell'articolo",
-               url="https://www.nature.com/articles/s41612-021-00203-9", licenza="CC BY 4.0", altri=[]),
-    "F14": dict(ente="Lee et al.", breve="Lee 2021", titolo="The contribution of global aviation to anthropogenic climate forcing for 2000 to 2018 (Atmos. Environ., 244, 117834)", base="Scie degli aerei in CO₂eq; serve da verifica del metodo", gwp="GWP100", letto="Tabella 5, dal testo di un PDF che la riproduce",
-               url="https://doi.org/10.1016/j.atmosenv.2020.117834", licenza="CC BY 4.0", altri=[]),
+    "F10": dict(ente="IPCC", breve="IPCC, glossario", titolo="AR6, Gruppo di lavoro I, Annex VII: glossario", base="Definizioni di forzante radiativa effettiva e di interazioni aerosol-radiazione e aerosol-nuvole", gwp="Solo definizioni", letto="Testo del glossario",
+               url="https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_AnnexVII.pdf", licenza="Citare IPCC", altri=[["Capitolo 7 (forzanti)", "https://www.ipcc.ch/report/ar6/wg1/chapter/chapter-7/"]]),
+    "F11": dict(ente="IPCC", breve="IPCC AR4", titolo="AR4, Gruppo di lavoro I, paragrafo 2.5: cambiamenti dell'albedo del suolo", base="Perché un terreno disboscato riflette più di una foresta", gwp="Solo spiegazione", letto="Testo del paragrafo",
+               url="https://archive.ipcc.ch/publications_and_data/ar4/wg1/en/ch2s2-5.html", licenza="Citare IPCC", altri=[]),
+    "F12": dict(ente="National Academies (USA)", breve="Nat. Academies", titolo="Are contrails harmful to the environment?", base="Come nascono le scie degli aerei e perché scaldano", gwp="Solo spiegazione", letto="Testo della pagina",
+               url="https://www.nationalacademies.org/news/are-contrails-harmful-to-the-environment", licenza="Citare la fonte", altri=[]),
 }
 
 # ------------------------------------------------------------------ F1: serie
@@ -354,13 +348,13 @@ ERF = {}
 tab = {k: righe_csv(IGCC / EB / f"ERF_{k}_aggregates.csv") for k in ("best", "p05", "p95")}
 for k, t in tab.items():
     scrivi_csv(f"igcc2025_ERF_{k}_aggregates.csv", t)
-for i, c, n, d in (("aer", "aerosol", "Aerosol", "Solfati, nitrati, particolato organico, fuliggine: effetto diretto e sulle nuvole"), ("sci", "contrails", "Scie e cirri degli aerei", "Nubi sottili formate dalle scie"),
+for i, c, n, d in (("aer", "aerosol", "Aerosol", "Solfati, nitrati, particolato organico, fuliggine: effetto diretto e sulle nuvole"), ("sci", "contrails", "Scie degli aerei e cirri derivati", "Nuvole di ghiaccio create dagli aerei; i cirri naturali non contano"),
                    ("nev", "BC_on_snow", "Fuliggine su neve e ghiaccio", "Superfici scurite che assorbono più sole"),
                    ("co2", "CO2", "Anidride carbonica (CO₂)", "Aumento della concentrazione dal 1750"), ("ch4", "CH4", "Metano (CH₄)", "Solo il metano presente in aria; l'ozono che ne deriva è contato a parte"),
                    ("n2o", "N2O", "Protossido di azoto (N₂O)", "Aumento della concentrazione dal 1750"), ("alo", "halogen", "Gas alogenati", "CFC, HCFC, HFC, PFC, SF₆, NF₃ e altri"),
                    ("o3", "O3", "Ozono", "Ozono nella bassa atmosfera e in stratosfera"), ("h2o", "H2O_stratospheric", "Vapore acqueo in stratosfera", "Prodotto soprattutto dall'ossidazione del metano"),
-                   ("suo", "land_use", "Uso del suolo", "Superfici più chiare dopo il disboscamento, e irrigazione"), ("ari", "aerosol-radiation_interactions", "Aerosol, effetto diretto", "Particelle che riflettono o assorbono la luce del sole"),
-                   ("aci", "aerosol-cloud_interactions", "Aerosol, effetto sulle nuvole", "Nuvole rese più luminose dalle particelle"), ("tot", "anthro", "Totale di origine umana", "Tutte le cause umane, escluse sole e vulcani"),
+                   ("suo", "land_use", "Suolo più chiaro e irrigazione", "Campi e pascoli riflettono più sole delle foreste che hanno sostituito. La CO₂ del disboscamento non è qui: è nella barra della CO₂"), ("ari", "aerosol-radiation_interactions", "Aerosol, effetto diretto", "Le particelle stesse riflettono la luce del sole; la fuliggine invece la assorbe"),
+                   ("aci", "aerosol-cloud_interactions", "Aerosol, effetto sulle nuvole", "Più particelle, quindi più goccioline e più piccole: la nuvola è più bianca e riflette più sole"), ("tot", "anthro", "Totale di origine umana", "Tutte le cause umane, escluse sole e vulcani"),
                    ("sol", "solar", "Sole", "Variazioni dell'attività solare"), ("vul", "volcanic", "Vulcani", "Rispetto alla media di lungo periodo")):
     j = tab["best"][0].index(c)
     r0 = next(n_ for n_, z in enumerate(tab["best"]) if z[0] == "1990.5")
@@ -372,22 +366,21 @@ VOCI = ["co2", "ch4", "n2o", "alo", "o3", "h2o", "nev", "sci", "suo", "ari", "ac
 for a in range(36):
     assert abs(sum(ERF[k]["v"][a] for k in VOCI) - ERF["tot"]["v"][a]) < 1e-6, ANNI[a]
     assert abs(ERF["ari"]["v"][a] + ERF["aci"]["v"][a] - ERF["aer"]["v"][a]) < 1e-6
+# gas fluorurati della torta (HFC, PFC, SF6, NF3) separati da CFC, HCFC e altri
+bb = righe_csv(IGCC / EB / "ERF_best.csv")
+scrivi_csv("igcc2025_ERF_best.csv", bb)
+FL = [c for c in bb[0] if c.startswith("HFC") or c in ("NF3", "SF6", "CF4", "C2F6", "C3F8", "c-C4F8", "n-C4F10", "n-C5F12", "n-C6F14", "i-C6F14", "C7F16", "C8F18")]
+AL = [c for c in bb[0] if c.startswith(("CFC", "HCFC", "Halon")) or c in ("CH3CCl3", "CCl4", "CH3Cl", "CH3Br", "CH2Cl2", "CHCl3", "SO2F2")]
+assert bb[r0][0] == "1990.5"
+for i, n, d, cc in (("flu", "Gas fluorurati della torta", "HFC, PFC, SF₆ e NF₃", FL), ("cfc", "CFC, HCFC e altri", "Gas regolati dal Protocollo di Montréal e pochi altri. Non sono nella torta", AL)):
+    ERF[i] = dict(nome=n, desc=d, colonne=cc, riga0=r0 + 1, v=[sum(float(z[bb[0].index(c)]) for c in cc) for z in bb[r0:r0 + 36]], url=GG + EB + "ERF_best.csv", estratto=REPO + "igcc2025_ERF_best.csv")
+for a in range(36):
+    assert abs(ERF["flu"]["v"][a] + ERF["cfc"]["v"][a] - ERF["alo"]["v"][a]) < 1e-5, ANNI[a]
 sp = righe_csv(IGCC / "data/base/anthropogenic_warming_by_species/ERF_relative_to_1750.csv")
 scrivi_csv("igcc2025_ERF_per_sostanza.csv", sp)
-for i, k, n in (("ch4", "CH4", "Metano emesso"), ("so2", "SO2", "Anidride solforosa (SO₂)"), ("oc", "Organic carbon", "Carbonio organico"), ("nh3", "Ammonia", "Ammoniaca (NH₃)"), ("bc", "Black carbon", "Fuliggine (black carbon)"), ("nox", "NOx", "Ossidi di azoto (NOx)")):
-    m = next(m for m, z in enumerate(sp) if z[0] == k)
-    dato("sp_" + i, n + ", forzante", float(sp[m][2]), "2025", "F9", f"File ERF_relative_to_1750.csv, riga {m+1}, colonna Total_p50", "Forzante dal 1750 dovuta alle emissioni di questa sostanza, effetti indiretti compresi", u="W/m²",
-         estratto=REPO + f"igcc2025_ERF_per_sostanza.csv#L{m+1}", url=GG + "data/base/anthropogenic_warming_by_species/ERF_relative_to_1750.csv", lo=float(sp[m][1]), hi=float(sp[m][3]), gruppo="sost")
-me = righe_csv(AR6 / "data_output/7sm/metrics_supplement_cleaned.csv")
-scrivi_csv("ipcc_ar6_wg1_7sm7_metriche.csv", me)
-for i, nome, col, n, u, f in (("ag_100", "Carbon dioxide", "AGWP100 (W m-2 yr kg-1)", "CO₂: forzante accumulata in 100 anni", "W/m² anno per Gt", 1e12), ("ag_20", "Carbon dioxide", "AGWP20 (W m-2 yr kg-1)", "CO₂: forzante accumulata in 20 anni", "W/m² anno per Gt", 1e12),
-                             ("gm_100", "Methane", "GWP100", "Metano, GWP a 100 anni", "kg CO₂eq per kg", 1), ("gm_20", "Methane", "GWP20", "Metano, GWP a 20 anni", "kg CO₂eq per kg", 1)):
-    m = next(m for m, z in enumerate(me) if z[0] == nome)
-    dato(i, n, float(me[m][me[0].index(col)]) * f, "AR6", "F10", f"Tabella 7.SM.7, riga «{nome}», colonna {col}", "Fattore di conversione", u=u, estratto=REPO + f"ipcc_ar6_wg1_7sm7_metriche.csv#L{m+1}")
-dato("ee_net", "Concentrazione netta, aerosol compresi", 486, "2024", "F11", "Messaggio principale della pagina", "Tutti i gas serra e le altre forzanti, compresi gli aerosol che raffreddano. L'edizione precedente della pagina riportava 481 ppm per il 2023", u="ppm CO₂eq")
-dato("je_fe", "Emissioni nette «forcing-equivalent»", 67, "2015", "F12", "Abstract", "Emissioni di CO₂ che darebbero la stessa forzante totale, aerosol compresi", u="Gt CO₂-fe/anno", lo=57.5, hi=76.5)
-dato("np_aer", "Aerosol, dal 2020 al picco di riscaldamento", 290, "dal 2020", "F13", "Bilancio dello scenario P3", "Effetto della riduzione degli aerosol in uno scenario compatibile con 1,5 °C", u="Gt CO₂-fe")
-dato("le_sci", "Scie degli aerei, CO₂eq a 100 anni", .652, "2018", "F14", "Tabella 5, «Contrail cirrus», GWP100: 652 Tg", "Valore pubblicato", u="Gt CO₂eq")
+m = next(m for m, z in enumerate(sp) if z[0] == "CH4")
+dato("sp_ch4", "Metano emesso, forzante", float(sp[m][2]), "2025", "F9", f"File ERF_relative_to_1750.csv, riga {m+1}, colonna Total_p50", "Forzante dal 1750 dovuta alle emissioni di metano, effetti indiretti compresi", u="W/m²",
+     estratto=REPO + f"igcc2025_ERF_per_sostanza.csv#L{m+1}", url=GG + "data/base/anthropogenic_warming_by_species/ERF_relative_to_1750.csv", lo=float(sp[m][1]), hi=float(sp[m][3]), gruppo="sost")
 
 out = dict(erf=ERF, aggiornato="27 dicembre 2026", anni=ANNI, fonti=FONTI, macro=[dict(id=a, nome=b, desc=c) for a, b, c in MACRO], micro=[m[1] for m in MICRO], incrocio=INCROCIO, gas=[x["id"] for x in GAS], gasDesc={x["id"]: x["desc"] for x in GAS}, serie=SERIE, dati=D)
 # controlli: ci si ferma se qualcosa non quadra
