@@ -408,7 +408,7 @@ function nettoTab() {
     <div class="scelte" id="oriz" role="group" aria-label="Orizzonte temporale"><button type="button" data-h="100" aria-pressed="true">A 100 anni</button><button type="button" data-h="20" aria-pressed="false">A 20 anni</button></div>
     <div id="netval"></div></div>
   <div class="avviso"><p><b>È una stima di questa pagina, non un dato pubblicato.</b> I dati di partenza sono pubblicati e la formula è standard, ma i bilanci ufficiali delle emissioni non sommano gli aerosol: durano pochi giorni, agiscono in modo diverso da regione a regione e hanno un'incertezza enorme.</p></div>
-  <div class="blocco"><h2>Dal ${PRI} a oggi</h2><p id="nettxt">I gas serra sono cresciuti del ${num('c:crg')}, il bilancio netto a 100 anni di circa il ${num('c:crn')}: oltre alle emissioni in aumento, si è ridotto il raffreddamento.</p>
+  <div class="blocco"><h2>Dal ${PRI} a oggi</h2><p id="nettxt">I gas serra sono cresciuti del ${num('c:crg', 0)}, il bilancio netto a 100 anni di circa il ${num('c:crn', 0)}: oltre alle emissioni in aumento, si è ridotto il raffreddamento.</p>
     <div class="graf scorri" id="netgraf"></div><div class="anno"><label for="nan">Anno</label><input id="nan" type="range" min="${PRI}" max="${Y}" value="${Y}"><output id="nano" for="nan">${Y}</output></div><div class="valanno" id="netanno"></div></div>
   <div class="blocco"><h2>Attenzione: meno aerosol vuol dire più riscaldamento</h2>
     <p>Il segno meno può trarre in inganno. La CO₂ si accumula per secoli, gli aerosol spariscono in pochi giorni: conta quindi se aumentano o diminuiscono. Dall'inizio degli anni 2000 il loro forzante medio è passato da ${num('c:am1')} a ${num('c:am2')} W/m². ${chip('c:am1')}</p>
@@ -443,7 +443,7 @@ function nettoTab() {
     const s = $('svg', box), an = e => { const q = s.getBoundingClientRect(); return Math.max(PRI, Math.min(Y, Math.round(PRI + ((e.clientX - q.left) / q.width * W - l) / (W - l - r) * (Y - PRI)))); };
     s.addEventListener('pointermove', e => { const y = an(e), g = netto('ghg', y, h), n = netto('net', y, h); mostra(e, `<b>${y}</b><br>Gas serra <b>${fmt(g.v, 1)}</b><br>Netto <b>≈${fmt(n.v, 1)}</b>, da ${fmt(n.lo, 0)} a ${fmt(n.hi, 0)}`); }); s.addEventListener('pointerleave', via); s.addEventListener('click', e => { a = an(e); anno(); });
     anno = () => { $('.cur', s).setAttribute('x1', X(a)); $('.cur', s).setAttribute('x2', X(a)); $('#nan').value = a; $('#nano').textContent = a; $('#netanno').innerHTML = [['ghg', 'Gas serra'], ['aer', 'Aerosol'], ['sci', 'Scie degli aerei'], ['nev', 'Fuliggine su neve'], ['net', '<b>Netto</b>']].map(([k, n]) => `<div><span>${n}</span><span>${num(`n:${k}:${a}:${h}`, 1)}</span></div>`).join('') + `<div><span>Intervallo del netto</span><span>${tra(`n:net:${a}:${h}`)}</span></div>`; };
-    anno(); box.scrollLeft = box.scrollWidth;
+    anno(); requestAnimationFrame(() => { box.scrollLeft = box.scrollWidth; });
   };
   let anno = () => {};
   $$('#oriz button').forEach(b => b.addEventListener('click', () => { h = +b.dataset.h; $$('#oriz button').forEach(x => x.setAttribute('aria-pressed', x === b)); val(); graf(); }));
