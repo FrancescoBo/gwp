@@ -27,7 +27,7 @@ function get(id) {
   }
   if (p[0] === 'q') {
     const i = id.slice(2), a = get(i), t = `s:g_tot:${a.anno}`;
-    return {v: a.v / get(t).v, nome: a.nome + ', quota del totale', anno: a.anno, u: '%', fonte: a.fonte, tipo: 'Calcolato: prima voce divisa per la seconda', inp: [i, t]};
+    return {v: a.v / get(t).v, stima: a.stima, nome: a.nome + ', quota del totale', anno: a.anno, u: '%', fonte: a.fonte, tipo: 'Calcolato: prima voce divisa per la seconda', inp: [i, t]};
   }
   if (p[0] === 'v' || p[0] === 'x') {
     const [, b, k, a0, a1] = p, i1 = `${b}:${k}:${a1}`, i0 = `${b}:${k}:${a0}`, x = get(i1), y = get(i0), r = p[0] === 'v';
@@ -40,9 +40,10 @@ function get(id) {
   return D.dati[p[1]];
 }
 const calc = (id, nome, anno, u, f, inp, tipo, x = {}) => { extra[id] = {v: f(...inp.map(i => get(i).v)), nome, anno, u, inp, tipo: 'Calcolato: ' + tipo, fonte: get(inp[0]).fonte, ...x}; return id; };
-const testo = (d, dec) => d.u === '%' ? (d.pm ? segno(perc(d.v, dec ?? 0), d.v) : perc(d.v, dec ?? 1)) : d.pm ? segno(fmt(d.v, dec ?? 2), d.v) : fmt(d.v, dec ?? 2);
+const minimo = (d, dec) => !d.pm && d.v > 0 && (d.u === '%' ? d.v < .0005 : (dec ?? 2) === 2 && d.v < .005);
+const testo = (d, dec) => minimo(d, dec) ? (d.u === '%' ? '<0,1%' : '<0,01') : d.u === '%' ? (d.pm ? segno(perc(d.v, dec ?? 0), d.v) : perc(d.v, dec ?? 1)) : d.pm ? segno(fmt(d.v, dec ?? 2), d.v) : fmt(d.v, dec ?? 2);
 const url = d => d.url || F[d.fonte].url;
-const num = (id, dec, pre = '', post = '') => { const d = get(id); return d.v == null ? '–' : `<button type="button" class="n" data-n="${id}" aria-label="${esc(d.nome)}, ${esc(d.anno)}: ${testo(d, dec)}. Vedi l'origine">${pre}${testo(d, dec)}${post}</button>`; };
+const num = (id, dec, pre = '', post = '') => { const d = get(id); if (d.stima && !minimo(d, dec)) pre = '≈' + pre; return d.v == null ? '–' : `<button type="button" class="n" data-n="${id}" aria-label="${esc(d.nome)}, ${esc(d.anno)}: ${testo(d, dec)}. Vedi l'origine">${pre}${testo(d, dec)}${post}</button>`; };
 const chip = id => { const d = get(id), f = F[d.fonte]; return `<a class="chip" href="${esc(url(d))}" target="_blank" rel="noopener" aria-label="Apri la fonte: ${esc(f.breve)}" title="${esc(f.titolo)}${d.dove ? ' – ' + esc(d.dove) : ''}"><span class="cb">${esc(f.breve)} </span>↗</a>`; };
 const q = c => `<span class="q" style="background:${c}"></span>`;
 
@@ -51,7 +52,7 @@ const sch = $('#scheda');
 function apri(id) {
   const d = get(id), f = F[d.fonte], fonti = [...new Set((function giu(x) { return x.inp ? x.inp.flatMap(i => giu(get(i))) : [x.fonte]; })(d))];
   sch.innerHTML = `<h2 id="sch-t">${esc(d.nome)}</h2>
-  <div class="grande">${testo(d, d.u === '%' ? 1 : 3)}${d.u === '%' ? '' : ` <small>${esc(d.u)}</small>`}</div>
+  <div class="grande">${d.stima ? '≈ ' : ''}${testo(d, d.u === '%' ? 1 : 3)}${d.u === '%' ? '' : ` <small>${esc(d.u)}</small>`}</div>
   <dl><dt>Anno</dt><dd>${esc(d.anno)}</dd><dt>Tipo</dt><dd>${esc(d.tipo)}</dd>
   ${d.perim ? `<dt>Cosa misura</dt><dd>${esc(d.perim)}</dd>` : ''}${d.ipcc ? `<dt>Codici IPCC</dt><dd>${esc(d.ipcc)}</dd>` : ''}
   <dt>Fonte</dt><dd>${fonti.map(k => esc(F[k].ente + ', ' + F[k].titolo)).join('<br>')}</dd>
@@ -87,8 +88,9 @@ function oggi() {
   $('#p-oggi').innerHTML = `
   <div class="blocco">
     <div class="eroe">${num(tot, 1)}<span class="u">Gt di CO₂ equivalente nel ${Y}, ${num('i:g_tot', 1, '±')}</span>${chip(tot)}</div>
-    <p class="nota">Tutti i gas serra di origine umana, mondo intero. Tocca uno spicchio interno per esploderlo, uno esterno per vederne l'origine.</p>
-    <div class="due"><div class="torta" id="torta"></div><div id="pannello" aria-live="polite"></div></div>
+    <p class="nota">Tutti i gas serra di origine umana, mondo intero. Tocca uno spicchio interno per esploderlo, uno esterno per vederne l'origine. I colori indicano i settori, i grigi i gas.</p>
+    <div class="scelte" id="modi" role="group" aria-label="Come dividere la torta"><button type="button" data-modo="set" aria-pressed="true">Per settore, poi per gas</button><button type="button" data-modo="gas" aria-pressed="false">Per gas, poi per settore</button></div>
+    <div class="due"><div><div class="torta" id="torta"></div><div class="legenda leggas" id="leggas"></div></div><div id="pannello" aria-live="polite"></div></div>
   </div>
   <div class="blocco"><h2>Tutti i ${D.micro.length} sottosettori</h2><p class="nota">Valori in Gt CO₂eq. Sommati danno esattamente il totale pubblicato.</p>
     <div class="scorri"><table><thead><tr><th>Sottosettore</th><th class="r">${Y}</th><th class="r">Quota</th><th class="r">Dal 2016</th><th class="d">Cosa comprende</th><th>Fonte</th></tr></thead><tbody>
@@ -97,6 +99,10 @@ function oggi() {
   <div class="blocco"><h2>Per gas</h2><p class="nota">Gt CO₂eq nel ${Y}, con l'intervallo di incertezza.</p>
     <div class="scorri"><table><thead><tr><th>Gas</th><th class="r">${Y}</th><th class="r">Incertezza</th><th class="r">Quota</th><th class="d">Da dove viene soprattutto</th><th>Fonte</th></tr></thead><tbody>
     ${D.gas.map(i => `<tr${i === 'g_tot' ? ' class="tot"' : ''}><td>${esc(S[i].nome)}</td><td class="r">${num(`s:${i}:${Y}`)}</td><td class="r">${num(`i:${i}`, 1, '±')}</td><td class="r">${i === 'g_tot' ? '' : num(`q:s:${i}:${Y}`)}</td><td class="d">${esc(D.gasDesc[i])}</td><td>${chip(`s:${i}:${Y}`)}</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="blocco"><h2>Ogni sottosettore, gas per gas</h2><p>Gt CO₂eq nel ${Y}. I numeri senza segno vengono da valori pubblicati; quelli con ≈ sono stime, perché la fonte pubblica i gas per settore e non per ogni sottosettore. Tocca un numero per vedere come è ottenuto.</p>
+    <div class="scorri"><table class="inc"><thead><tr><th>Sottosettore</th>${GAS4.map(g => `<th class="r">${GN[g]}</th>`).join('')}<th>Fonte</th></tr></thead><tbody>
+    ${D.incrocio.slice().sort((a, b) => ORD.indexOf(a.macro) - ORD.indexOf(b.macro)).map(b => `<tr><td><span class="nm">${q(`var(--${b.macro})`)}<span>${esc(b.nome)}</span></span></td>${GAS4.map(g => `<td class="r">${b.gas.includes(g) ? num(`d:x_${b.id}_${g}`) : '<span class="nota">–</span>'}</td>`).join('')}<td>${chip(`d:x_${b.id}_${b.gas[b.gas.length - 1]}`)}</td></tr>`).join('')}
+    <tr class="tot"><td>Totale UNEP</td><td class="r">${num(calc('c:co2tot', 'CO₂, fossile e da uso del suolo', String(Y), 'Gt CO₂eq', (a, b) => a + b, [`s:g_co2:${Y}`, `s:g_luc:${Y}`], 'somma delle due voci'))}</td><td class="r">${num(`s:g_ch4:${Y}`)}</td><td class="r">${num(`s:g_n2o:${Y}`)}</td><td class="r">${num(`s:g_fg:${Y}`)}</td><td>${chip(tot)}</td></tr></tbody></table></div></div>
   <div class="blocco"><h2>Per prodotto e per mezzo</h2><p>Gli inventari spezzano acciaio e cemento tra combustione e processo. La IEA li ricompone. Gt di sola CO₂ nel 2024, elettricità esclusa: non sommare queste voci alla torta.</p>
     ${barre(Object.keys(D.dati).filter(k => D.dati[k].gruppo === 'prod').sort((a, b) => D.dati[b].v - D.dati[a].v).map(k => ({id: 'd:' + k})))}</div>
   <div class="blocco"><h2>Se l'elettricità si attribuisce a chi la usa</h2><p>Stesse emissioni, due modi di contarle. Ultimo dato IPCC: 2019, Gt CO₂eq.</p>
@@ -104,89 +110,110 @@ function oggi() {
     <div class="scorri"><table><thead><tr><th>Settore</th><th style="width:38%"></th><th class="r">Sul posto</th><th class="r">Con elettricità</th><th>Fonte</th></tr></thead><tbody>
     ${[['ind', 'Industria (con i rifiuti)'], ['bui', 'Edifici'], ['tra', 'Trasporti']].map(([k, n]) => { const a = get('d:ip_d_' + k).v, b = get('d:ip_t_' + k).v; return `<tr><td>${n}</td><td><div style="display:flex;gap:2px;height:18px"><i style="width:${a / 20.1 * 100}%;background:var(--neutro)"></i><i style="width:${(b - a) / 20.1 * 100}%;background:var(--neutro2);border-radius:0 4px 4px 0"></i></div></td><td class="r">${num('d:ip_d_' + k, 1)}</td><td class="r">${num('d:ip_t_' + k, 1)}</td><td>${chip('d:ip_t_' + k)}</td></tr>`; }).join('')}
     </tbody></table></div></div>`;
-  torta();
+  torta('set');
+  $$('#modi button').forEach(b => b.addEventListener('click', () => { $$('#modi button').forEach(x => x.setAttribute('aria-pressed', x === b)); torta(b.dataset.modo); }));
 }
 
 /* ---------- torta a cerchi concentrici ---------- */
-function torta() {
-  const Y = ULT, NS = 'http://www.w3.org/2000/svg', box = $('#torta'), pan = $('#pannello');
-  const stretto = box.clientWidth < 520, W = 720, H = 520, cx = W / 2, cy = H / 2, R0 = 84, R1 = 138, R2 = 192;
-  const M = ORD.map(id => ({id, v: get(`m:${id}:${Y}`).v}));
-  const T = M.reduce((a, m) => a + m.v, 0);
+const GAS4 = ['CO2', 'CH4', 'N2O', 'F'], GN = {CO2: 'CO₂', CH4: 'Metano', N2O: 'N₂O', F: 'Gas fluorurati'};
+const CORTO = {ELE: 'Elettricità', IND: 'Industria', TRA: 'Trasporti', AGR: 'Agricolt.', COM: 'Combust.', LUL: 'Suolo', EDI: 'Edifici', RIF: 'Rifiuti', g_co2: 'CO₂ fossile', g_luc: 'CO₂ suolo', g_ch4: 'Metano', g_n2o: 'N₂O', g_fg: 'Fluor.'};
+const BREVE = {fgas: 'Gas refrigeranti e altro', edi: 'Case e uffici', suo: 'Suoli e riso', lul: 'Uso del suolo', comb: 'Combustione in fabbrica', n2o: 'N₂O indiretto', chi: 'Chimica', cem: 'Cemento', met: 'Metalli', car: 'Carbone', oil: 'Petrolio e gas', acq: 'Acque reflue', ele: 'Elettricità e calore'};
+const mista = (c, k) => `color-mix(in oklab, ${c} ${k}%, var(--piano))`;
+const cgas = g => g === 'F' ? 'url(#tratti)' : `var(--g${g})`;
+const qgas = g => `<span class="q g${g}"></span>`;
+function livelli(modo) {
+  const Y = ULT;
+  if (modo === 'set') return ORD.map(id => { const f = MACRO[id].figli; return {id, nome: MACRO[id].nome, num: `m:${id}:${Y}`, col: `var(--${id})`, scuro: ['ELE', 'LUL', 'EDI', 'RIF'].includes(id), desc: MACRO[id].desc,
+    figli: f.map((i, k) => ({id: i, nome: S[i].nome, breve: BREVE[i] || S[i].nome, num: `s:${i}:${Y}`, desc: S[i].desc, col: mista(`var(--${id})`, f.length === 1 ? 72 : 82 - k * (52 / Math.max(3, f.length - 1)))}))}; });
+  const G = {g_co2: ['CO2', b => b.id !== 'lul'], g_luc: ['CO2', b => b.id === 'lul'], g_ch4: ['CH4', () => 1], g_n2o: ['N2O', () => 1], g_fg: ['F', () => 1]};
+  return Object.entries(G).map(([id, [g, ok]]) => { const vis = {};
+    const bl = D.incrocio.filter(b => b.gas.includes(g) && ok(b)).sort((a, b) => ORD.indexOf(a.macro) - ORD.indexOf(b.macro) || get(`d:x_${b.id}_${g}`).v - get(`d:x_${a.id}_${g}`).v);
+    return {id, nome: S[id].nome, num: `s:${id}:${Y}`, col: cgas(g), gas: g, scuro: g === 'CH4', desc: 'Da dove viene: ' + D.gasDesc[id].toLowerCase() + '.',
+      figli: bl.map(b => { const k = vis[b.macro] = (vis[b.macro] ?? -1) + 1; return {id: b.id, nome: b.nome, breve: b.id === 'acq' ? 'Rifiuti e reflui' : BREVE[b.id] || b.nome, num: `d:x_${b.id}_${g}`, col: mista(`var(--${b.macro})`, 84 - Math.min(k, 4) * 14)}; })}; });
+}
+function torta(modo) {
+  const NS = 'http://www.w3.org/2000/svg', box = $('#torta'), pan = $('#pannello'), Y = ULT, set = modo === 'set';
+  const stretto = box.clientWidth < 520, W = 770, H = 560, cx = W / 2, cy = H / 2;
+  const [R0, R1, R2, R3] = set ? [72, 124, 174, 208] : [78, 144, 208, 208];
+  const M = livelli(modo), foglie = [], terza = [];
+  const T = M.reduce((a, m) => a + get(m.num).v, 0);
   let c = 0;
-  const foglie = [];
-  M.forEach(m => { m.a = c; MACRO[m.id].figli.forEach((f, k) => { const v = get(`s:${f}:${Y}`).v; foglie.push({id: f, m: m.id, k, n: MACRO[m.id].figli.length, a: c / T, b: (c + v) / T, v}); c += v; }); m.b = c / T; m.a /= T; });
-  box.innerHTML = `<svg viewBox="${stretto ? `${cx - R2 - 4} ${cy - R2 - 4} ${2 * R2 + 8} ${2 * R2 + 8}` : `0 0 ${W} ${H}`}" role="group" aria-label="Torta a due cerchi: dentro gli 8 settori, fuori i ${D.micro.length} sottosettori. Gli stessi valori sono nella tabella sotto."></svg>`;
+  M.forEach(m => { m.a = c / T; m.figli.forEach(l => { const v = get(l.num).v; l.m = m.id; l.a = c / T; c += v; l.b = c / T; foglie.push(l); }); m.b = c / T; });
+  if (set) D.incrocio.forEach(b => { let k = foglie.find(l => l.id === b.micro[0]).a; b.gas.forEach(g => { const i = `d:x_${b.id}_${g}`, w = get(i).v / T; terza.push({m: b.macro, g, nome: b.nome, num: i, a: k, b: k + w}); k += w; }); });
+  const lato = R3 + 4;
+  box.innerHTML = `<svg viewBox="${stretto ? `${cx - lato} ${cy - lato} ${2 * lato} ${2 * lato}` : `0 0 ${W} ${H}`}" role="group" aria-label="${set ? `Torta a tre cerchi: settori, sottosettori, gas` : 'Torta a due cerchi: gas, sottosettori'}. Gli stessi valori sono nelle tabelle sotto."><defs><pattern id="tratti" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--piano)"/><rect width="2.4" height="5" style="fill:var(--gCH4)"/></pattern></defs></svg>`;
+  $('#leggas').innerHTML = `<span>${set ? 'Cerchio esterno:' : 'Cerchio interno:'}</span>` + GAS4.map(g => `<span>${qgas(g)}${GN[g]}</span>`).join('') + (set ? '' : '<span>Fuori, i colori dei settori</span>');
   const svg = $('svg', box), el = (t, a = {}, p = svg) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
   const gArc = el('g'), gLab = el('g'), gIn = el('g'), gC = el('g', {class: 'centro'});
   const pt = (r, t) => [cx + r * Math.sin(t * 2 * Math.PI), cy - r * Math.cos(t * 2 * Math.PI)];
   const arco = (r0, r1, a, b) => { b = Math.min(b, a + .99995); if (b - a < 1e-5) return ''; const g = b - a > .5 ? 1 : 0, [x0, y0] = pt(r1, a), [x1, y1] = pt(r1, b), [x2, y2] = pt(r0, b), [x3, y3] = pt(r0, a); return `M${x0},${y0}A${r1},${r1} 0 ${g} 1 ${x1},${y1}L${x2},${y2}A${r0},${r0} 0 ${g} 0 ${x3},${y3}Z`; };
-  const tinta = l => l.n === 1 ? 72 : 82 - l.k * (52 / Math.max(3, l.n - 1));
-  M.forEach(m => { m.el = el('path', {tabindex: 0, role: 'button', 'aria-label': `${MACRO[m.id].nome}: ${testo(get(`q:m:${m.id}:${Y}`))}. Esplodi`}, gArc); m.el.style.fill = `var(--${m.id})`; });
-  foglie.forEach(l => { l.el = el('path', {tabindex: 0, role: 'button', 'aria-label': `${S[l.id].nome}: ${testo(get(`q:s:${l.id}:${Y}`))}. Vedi l'origine`}, gArc); l.el.style.fill = `color-mix(in oklab, var(--${l.m}) ${tinta(l)}%, var(--piano))`; });
+  const quota = i => { const d = get('q:' + i); return (d.stima && !minimo(d) ? '≈' : '') + testo(d); };
+  M.forEach(m => { m.el = el('path', {tabindex: 0, role: 'button', 'aria-label': `${m.nome}: ${quota(m.num)}. ${m.figli.length > 1 ? 'Esplodi' : 'Dettagli'}`}, gArc); m.el.style.fill = m.col; });
+  foglie.forEach(l => { l.el = el('path', {tabindex: 0, role: 'button', 'aria-label': `${l.nome}: ${quota(l.num)}. Vedi l'origine`}, gArc); l.el.style.fill = l.col; });
+  terza.forEach(z => { z.el = el('path', {class: 'gas', tabindex: -1, role: 'button', 'aria-label': `${z.nome}, ${GN[z.g]}: ${quota(z.num)}. Vedi l'origine`}, gArc); z.el.style.fill = cgas(z.g); });
   let fuoco = null, vista = [0, 1], anim;
   const mappa = t => Math.max(0, Math.min(1, (t - vista[0]) / (vista[1] - vista[0])));
   function disegna(fine) {
     M.forEach(m => m.el.setAttribute('d', arco(R0, R1, mappa(m.a), mappa(m.b))));
     foglie.forEach(l => l.el.setAttribute('d', arco(R1 + 2, R2, mappa(l.a), mappa(l.b))));
+    terza.forEach(z => z.el.setAttribute('d', arco(R2 + 3, R3, mappa(z.a), mappa(z.b))));
     gLab.innerHTML = ''; gIn.innerHTML = '';
     if (!fine) return;
-    const vis = foglie.map(l => ({l, a: mappa(l.a), b: mappa(l.b)})).filter(x => x.b - x.a > (fuoco ? .001 : .007));
+    const vis = foglie.map(l => ({l, a: mappa(l.a), b: mappa(l.b)})).filter(x => x.b - x.a > (fuoco ? .006 : .0072));
     const lati = [[], []];
-    vis.forEach(x => { x.t = (x.a + x.b) / 2; const [px, py] = pt(R2 + 12, x.t); x.y = py; x.s = px >= cx ? 1 : 0; if (vis.length === 1) { x.s = 1; x.t = .25; x.y = cy; } lati[x.s].push(x); });
+    vis.forEach(x => { x.t = (x.a + x.b) / 2; if (vis.length === 1) x.t = .25; const [px, py] = pt(R3 + 12, x.t); x.y = py; x.s = px >= cx ? 1 : 0; lati[x.s].push(x); });
     if (!stretto) lati.forEach((L, s) => {
-      L.sort((a, b) => a.y - b.y); const g = 19;
+      L.sort((a, b) => a.y - b.y); const g = 20;
       for (let i = 1; i < L.length; i++) if (L[i].y < L[i - 1].y + g) L[i].y = L[i - 1].y + g;
       const over = L.length ? L[L.length - 1].y - (H - 12) : 0;
       if (over > 0) { L[L.length - 1].y -= over; for (let i = L.length - 2; i >= 0; i--) if (L[i].y > L[i + 1].y - g) L[i].y = L[i + 1].y - g; }
       L.forEach(x => {
-        const [ax, ay] = pt(R2 + 2, x.t), [bx] = pt(R2 + 12, x.t), ex = s ? Math.max(bx + 6, cx + R2 * .62) : Math.min(bx - 6, cx - R2 * .62);
-        const xx = s ? Math.max(ex, cx + Math.sqrt(Math.max(0, (R2 + 14) ** 2 - (x.y - cy) ** 2)) + 4) : Math.min(ex, cx - Math.sqrt(Math.max(0, (R2 + 14) ** 2 - (x.y - cy) ** 2)) - 4);
-        el('path', {class: 'guida', d: `M${ax},${ay}L${xx},${x.y}`}, gLab).style.stroke = '';
-        const t = el('text', {class: 'etich', x: xx + (s ? 4 : -4), y: x.y + 4, 'text-anchor': s ? 'start' : 'end', 'data-n': `s:${x.l.id}:${Y}`}, gLab);
-        const nm = BREVE[x.l.id] || S[x.l.id].nome, pc = testo(get(`q:s:${x.l.id}:${Y}`));
-        t.innerHTML = `${esc(nm)} <tspan style="font-weight:600">${pc}</tspan>`;
+        const [ax, ay] = pt(R3 + 2, x.t), [bx] = pt(R3 + 12, x.t), k = Math.sqrt(Math.max(0, (R3 + 14) ** 2 - (x.y - cy) ** 2)) + 4;
+        const xx = s ? Math.max(bx + 6, cx + R3 * .5, cx + k) : Math.min(bx - 6, cx - R3 * .5, cx - k);
+        el('path', {class: 'guida', d: `M${ax},${ay}L${xx},${x.y}`}, gLab);
+        const t = el('text', {class: 'etich', x: xx + (s ? 4 : -4), y: x.y + 4, 'text-anchor': s ? 'start' : 'end', 'data-n': x.l.num}, gLab);
+        t.innerHTML = `${esc(x.l.breve)} <tspan style="font-weight:600">${quota(x.l.num)}</tspan>`;
       });
     });
-    M.forEach(m => { const a = mappa(m.a), b = mappa(m.b); if (b - a < .058 || (fuoco && b - a > .99)) return; const [x, y] = pt((R0 + R1) / 2, (a + b) / 2); const nm = CORTO[m.id];
-      const t = el('text', {class: 'in', x, y: y + 4, 'text-anchor': 'middle'}, gIn); t.textContent = nm; t.style.fontSize = (stretto ? 12.5 : 12) - (['COM', 'AGR'].includes(m.id) ? 1.5 : 0) + 'px'; t.style.fill = scuro(m.id) ? '#fff' : '#191919'; });
+    M.forEach(m => { const a = mappa(m.a), b = mappa(m.b); if (b - a < .05 || (fuoco && b - a > .99)) return; const [x, y] = pt((R0 + R1) / 2, (a + b) / 2);
+      const t = el('text', {class: 'in', x, y: y + 4, 'text-anchor': 'middle'}, gIn); t.textContent = CORTO[m.id]; t.style.fontSize = (['COM', 'AGR', 'ELE'].includes(m.id) ? 11 : 12) + 'px'; t.style.fill = m.gas ? (m.scuro ? 'var(--piano)' : 'var(--ink)') : m.scuro ? '#fff' : '#191919'; });
     gC.innerHTML = ''; gC.setAttribute('class', 'centro' + (fuoco ? ' att' : ''));
     if (fuoco) { gC.setAttribute('role', 'button'); gC.setAttribute('tabindex', 0); gC.setAttribute('aria-label', 'Torna al totale'); } else ['role', 'tabindex', 'aria-label'].forEach(k => gC.removeAttribute(k));
     el('circle', {cx, cy, r: R0 - 3, fill: 'transparent'}, gC);
-    const d = get(fuoco ? `m:${fuoco}:${Y}` : `s:g_tot:${Y}`);
+    const d = get(fuoco ? M.find(m => m.id === fuoco).num : `s:g_tot:${Y}`);
     el('text', {x: cx, y: cy + 4, class: 'g'}, gC).textContent = fmt(d.v, 1);
     el('text', {x: cx, y: cy + 24, class: 's'}, gC).textContent = 'Gt CO₂eq';
-    if (fuoco) el('text', {x: cx, y: cy + 46, class: 's'}, gC).textContent = '← tutto';
+    if (fuoco) el('text', {x: cx, y: cy + 44, class: 's'}, gC).textContent = '← tutto';
   }
-  function scuro(id) { return ['ELE', 'LUL', 'EDI', 'RIF'].includes(id); }
-  const CORTO = {ELE: 'Elettricità', IND: 'Industria', TRA: 'Trasporti', AGR: 'Agricolt.', COM: 'Combust.', LUL: 'Suolo', EDI: 'Edifici', RIF: 'Rifiuti'};
-  const BREVE = {fgas: 'Gas refrigeranti e altro', edi: 'Case e uffici', suo: 'Suoli e riso', lul: 'Uso del suolo', comb: 'Combustione', n2o: 'N₂O e incendi fossili', chi: 'Chimica', cem: 'Cemento', met: 'Metalli', car: 'Carbone', oil: 'Petrolio e gas'};
   function vai(id) {
-    fuoco = id && MACRO[id].figli.length > 1 ? id : null;
-    const m = M.find(x => x.id === fuoco), a = [...vista], b = m ? [m.a, m.b] : [0, 1];
-    cancelAnimationFrame(anim); pannello(id);
-    M.forEach(x => x.el.classList.toggle('off', !!id && !fuoco && x.id !== id)); foglie.forEach(x => x.el.classList.toggle('off', !!id && !fuoco && x.m !== id));
-    [...M, ...foglie].forEach(x => x.el.setAttribute('tabindex', !fuoco || (x.m || x.id) === fuoco ? 0 : -1));
+    const m = M.find(x => x.id === id);
+    fuoco = m && m.figli.length > 1 ? id : null;
+    const a = [...vista], b = fuoco ? [m.a, m.b] : [0, 1];
+    cancelAnimationFrame(anim); pannello(m);
+    [...M, ...foglie, ...terza].forEach(x => { const k = x.m || x.id; x.el.classList.toggle('off', !!id && !fuoco && k !== id); if (!terza.includes(x)) x.el.setAttribute('tabindex', !fuoco || k === fuoco ? 0 : -1); });
     if (matchMedia('(prefers-reduced-motion:reduce)').matches) { vista = b; disegna(true); return; }
     const t0 = performance.now();
     (function passo(t) { const k = Math.max(0, Math.min(1, (t - t0) / 480)), e = 1 - (1 - k) ** 3; vista = [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e]; disegna(k >= 1); if (k < 1) anim = requestAnimationFrame(passo); })(t0);
   }
-  function pannello(id) {
-    if (!id) {
-      pan.innerHTML = `<h2>Settori</h2><ul class="lista">${ORD.map(m => `<li>${q(`var(--${m})`)}<button class="nome" type="button" data-m="${m}">${esc(MACRO[m].nome)}</button><span class="val">${num(`m:${m}:${Y}`)}<span class="quota">${num(`q:m:${m}:${Y}`)}</span></span></li>`).join('')}</ul><p class="nota" style="margin-top:12px">Gt CO₂eq e quota del totale. ${chip(`s:g_tot:${Y}`)}</p>`;
-    } else {
-      const m = MACRO[id], uno = m.figli.length === 1;
-      pan.innerHTML = `<button class="indietro" type="button" data-m="">← Tutti i settori</button><h2>${q(`var(--${id})`)} ${esc(m.nome)}</h2>
-      <p>${num(`m:${id}:${Y}`)} Gt CO₂eq, ${num(`q:m:${id}:${Y}`)} del totale. Dal 2016: ${num(`v:m:${id}:2016:${Y}`)}. ${chip(`s:${m.figli[0]}:${Y}`)}</p><p class="nota">${esc(m.desc)}</p>
-      ${uno ? (id === 'LUL' ? `<p>I flussi che compongono questo saldo sono in <a href="#cibo">Cibo e suolo</a>.</p>` : `<p>La fonte non divide oltre questa voce. Più sotto trovi chi usa l'elettricità.</p>`)
-        : `<ul class="lista">${foglie.filter(l => l.m === id).map(l => `<li><span class="q" style="background:color-mix(in oklab, var(--${id}) ${tinta(l)}%, var(--piano))"></span><span>${esc(S[l.id].nome)}</span><span class="val">${num(`s:${l.id}:${Y}`)}<span class="quota">${num(`q:s:${l.id}:${Y}`)}</span></span><span class="sotto">${esc(S[l.id].desc)} ${chip(`s:${l.id}:${Y}`)}</span></li>`).join('')}</ul><p class="nota" style="margin-top:10px">Le quote sono sul totale mondiale.</p>`}`;
+  const pal = m => m.gas ? qgas(m.gas) : q(m.col);
+  const gasDi = l => { const b = D.incrocio.find(x => x.micro.includes(l.id)); return b.micro.length > 1 && b.micro[0] !== l.id ? '' : `<span class="gasdi">${b.micro.length > 1 ? esc(b.nome) + ': ' : ''}${b.gas.map(g => `${GN[g]} ${num(`d:x_${b.id}_${g}`)}`).join(' · ')}</span>`; };
+  function pannello(m) {
+    if (!m) {
+      pan.innerHTML = `<h2>${set ? 'Settori' : 'Gas'}</h2><ul class="lista">${M.map(m => `<li>${pal(m)}<button class="nome" type="button" data-m="${m.id}">${esc(m.nome)}</button><span class="val">${num(m.num)}<span class="quota">${num('q:' + m.num)}</span></span></li>`).join('')}</ul><p class="nota" style="margin-top:12px">Gt CO₂eq e quota del totale. ${chip(`s:g_tot:${Y}`)}</p>`;
+      return;
     }
+    const uno = m.figli.length === 1, [t, k] = m.num.split(':');
+    pan.innerHTML = `<button class="indietro" type="button" data-m="">← ${set ? 'Tutti i settori' : 'Tutti i gas'}</button><h2>${pal(m)} ${esc(m.nome)}</h2>
+      <p>${num(m.num)} Gt CO₂eq, ${num('q:' + m.num)} del totale. Dal 2016: ${num(`v:${t}:${k}:2016:${Y}`)}. ${chip(set ? m.figli[0].num : m.num)}</p><p class="nota">${esc(m.desc)}</p>
+      ${uno ? (m.figli[0].id === 'lul' ? `<p>I flussi che compongono questo saldo sono in <a href="#cibo">Cibo e suolo</a>.</p>` : `<p>${gasDi(m.figli[0])}</p><p>La fonte non divide oltre questa voce. Più sotto trovi chi usa l'elettricità.</p>`)
+        : `<ul class="lista">${m.figli.slice().sort((a, b) => set ? 0 : get(b.num).v - get(a.num).v).map(l => `<li><span class="q" style="background:${l.col}"></span><span>${esc(l.nome)}</span><span class="val">${num(l.num)}<span class="quota">${num('q:' + l.num)}</span></span>${set ? `<span class="sotto">${esc(l.desc)} ${gasDi(l)} ${chip(l.num)}</span>` : ''}</li>`).join('')}</ul><p class="nota" style="margin-top:10px">Le quote sono sul totale mondiale. Il segno ≈ indica una stima. ${set ? '' : chip(m.figli[0].num)}</p>`}`;
   }
-  pan.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) vai(b.dataset.m || null); });
+  pan.onclick = e => { const b = e.target.closest('[data-m]'); if (b) vai(b.dataset.m || null); };
   const att = (n, f) => { n.addEventListener('click', f); n.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } }); };
-  const riga = (nome, id) => `${esc(nome)}<br><b>${fmt(get(id).v)}</b> Gt CO₂eq · <b>${testo(get('q:' + id))}</b>`;
-  M.forEach(m => { att(m.el, () => vai(fuoco === m.id ? null : m.id)); m.el.addEventListener('pointermove', e => mostra(e, riga(MACRO[m.id].nome, `m:${m.id}:${Y}`))); m.el.addEventListener('pointerleave', via); });
-  foglie.forEach(l => { att(l.el, () => { via(); apri(`s:${l.id}:${Y}`); }); l.el.addEventListener('pointermove', e => mostra(e, riga(S[l.id].nome, `s:${l.id}:${Y}`))); l.el.addEventListener('pointerleave', via); });
+  const sopra = (n, nome, i) => { n.addEventListener('pointermove', e => mostra(e, `${esc(nome)}<br><b>${get(i).stima ? '≈' : ''}${fmt(get(i).v)}</b> Gt CO₂eq · <b>${quota(i)}</b>`)); n.addEventListener('pointerleave', via); };
+  M.forEach(m => { att(m.el, () => vai(fuoco === m.id ? null : m.id)); sopra(m.el, m.nome, m.num); });
+  foglie.forEach(l => { att(l.el, () => { via(); apri(l.num); }); sopra(l.el, l.nome, l.num); });
+  terza.forEach(z => { att(z.el, () => { via(); apri(z.num); }); sopra(z.el, `${z.nome}: ${GN[z.g]}`, z.num); });
   att(gC, () => { if (fuoco) vai(null); });
   disegna(true); pannello(null);
 }
@@ -267,7 +294,7 @@ function fonti() {
     ['Agricoltura, 2023', 'c:agr23', 'd:fa_ipc', 'Coincidono, pur con GWP diversi'], ['Rifiuti, 2023', 'c:rif23', 'd:fa_was', 'UNEP comprende qui anche N₂O indiretto e incendi fossili'], ['LULUCF, media 2016–2025', 'c:lum', 'c:flu', 'Coincidono entro gli arrotondamenti'],
     ['Edifici, 2024', 's:edi:2024', 'd:iea_edi', 'Perimetro diverso: UNEP comprende combustibili agricoli e altri gas'], ['Cemento, 2024', 's:cem:2024', 'd:iea_cem', 'Perimetro diverso: UNEP solo processo, IEA anche combustibile'], ['Riso, 2019 e 2023', 'd:ip_riso', 'd:fa_ris', 'Divergono davvero: conviene leggerlo come intervallo']];
   $('#p-fonti').innerHTML = `
-  <div class="blocco"><h2>Fonti</h2><p>Sei fonti. La torta e i trend usano solo la prima; le altre servono per i tagli che la prima non offre.</p>
+  <div class="blocco"><h2>Fonti</h2><p>Sette fonti. Settori, sottosettori e trend usano solo la prima; la divisione per gas aggiunge EDGAR; le altre servono per i tagli che queste non offrono.</p>
   ${Object.values(F).map(f => `<div class="fonte"><h3>${esc(f.ente)}: ${esc(f.titolo)}</h3><dl><dt>Base dati</dt><dd>${esc(f.base)}</dd><dt>Metrica</dt><dd>${esc(f.gwp)}</dd><dt>Come è letta</dt><dd>${esc(f.letto)}</dd><dt>Licenza</dt><dd>${esc(f.licenza)}</dd></dl><div class="azioni"><a class="bott p" href="${esc(f.url)}" target="_blank" rel="noopener">Apri la fonte ↗</a>${f.altri.map(a => `<a href="${esc(a[1])}" target="_blank" rel="noopener">${esc(a[0])} ↗</a>`).join('')}</div></div>`).join('')}</div>
   <div class="blocco"><h2>Le fonti concordano?</h2><p class="nota">La stessa voce letta da due fonti. Gt CO₂eq, o CO₂ per la IEA.</p><div class="scorri"><table><thead><tr><th>Voce</th><th class="r">Prima fonte</th><th></th><th class="r">Seconda fonte</th><th></th><th>Lettura</th></tr></thead><tbody>${C.map(c => `<tr><td>${c[0]}</td><td class="r">${num(c[1])}</td><td>${chip(c[1])}</td><td class="r">${num(c[2])}</td><td>${chip(c[2])}</td><td class="d">${c[3]}</td></tr>`).join('')}</tbody></table></div></div>
   <div class="blocco"><h2>Parole da conoscere</h2><dl class="defin">
@@ -279,6 +306,8 @@ function fonti() {
   <dt>Emissioni di processo</dt><dd>Gas che nascono da una reazione chimica e non dalla combustione, per esempio la CO₂ liberata dal calcare quando si fa il cemento.</dd></dl></div>
   <div class="blocco"><h2>Metodo e limiti</h2>
   <p><b>Settori.</b> Gli otto settori della torta sono un raggruppamento dei 21 sottosettori UNEP. Rispetto a UNEP cambia una cosa: «Industria» unisce combustione e processi, come fa l'IPCC.</p>
+  <p><b>Gas per sottosettore.</b> EDGAR pubblica i gas per otto settori, UNEP i totali per sottosettore. Dove le due voci coincidono (elettricità, combustione in fabbrica, edifici, rifiuti) la divisione è un semplice calcolo. Dentro trasporti, agricoltura, combustibili e processi industriali è una stima, segnata con ≈: usa le proporzioni IPCC del 2018 e rispetta sempre i totali 2025 di UNEP, sia per voce sia per gas. Le acque reflue e i rifiuti restano insieme, perché nessuna fonte usata qui li separa per gas.</p>
+  <p><b>Un punto aperto.</b> Per la produzione di combustibili EDGAR riporta più metano di quanto ne risulti a UNEP. La pagina segue il totale UNEP.</p>
   <p><b>Numeri calcolati.</b> Somme, quote e variazioni sono calcolate dalla pagina. La scheda di ogni numero lo dice ed elenca i dati di partenza.</p>
   <p><b>Cosa non c'è.</b> Aerosol, ozono, scie degli aerei e cambiamenti dell'albedo influenzano il clima ma non sono emissioni di gas serra. I CFC regolati dal Protocollo di Montreal sono di norma esclusi da questi totali.</p>
   <p><b>Letture da PDF.</b> I valori IEA, FAO GLEAM e Global Carbon Budget vengono dal testo dei rapporti, non da file dati. Il Global Carbon Budget 2026 è citato nella versione preprint.</p>

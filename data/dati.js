@@ -147,6 +147,26 @@ window.DATI = {
      "https://globalcarbonbudget.org/"
     ]
    ]
+  },
+  "F7": {
+   "ente": "JRC, Commissione europea",
+   "breve": "EDGAR 2026",
+   "titolo": "GHG emissions of all world countries, 2026 Report: file dati EDGAR_2026_GHG",
+   "base": "Emissioni mondiali per gas e per settore. È la stessa banca dati da cui parte UNEP",
+   "gwp": "GWP100, AR5; qui convertito in AR6",
+   "letto": "File dati originale (xlsx), foglio «GHG_by_sector_and_country», letto dalla copia integrale nel repository datasets/ghg-emissions-by-country",
+   "url": "https://edgar.jrc.ec.europa.eu/report_2026",
+   "licenza": "CC BY 4.0; la CO₂ IEA-EDGAR è CC BY-NC-ND 4.0",
+   "altri": [
+    [
+     "File dati (xlsx)",
+     "https://edgar.jrc.ec.europa.eu/booklet/EDGAR_2026_GHG_booklet_2026.xlsx"
+    ],
+    [
+     "Copia su GitHub",
+     "https://github.com/datasets/ghg-emissions-by-country/tree/38aeec60e70cf62d46b9cbf1d95047f53e85424d/archive/edgar"
+    ]
+   ]
   }
  },
  "macro": [
@@ -211,8 +231,237 @@ window.DATI = {
   "alt",
   "acq",
   "sol",
-  "n2o",
-  "arf"
+  "arf",
+  "n2o"
+ ],
+ "incrocio": [
+  {
+   "id": "ele",
+   "nome": "Elettricità e calore",
+   "micro": [
+    "ele"
+   ],
+   "macro": "ELE",
+   "gas": [
+    "CO2",
+    "CH4",
+    "N2O"
+   ]
+  },
+  {
+   "id": "comb",
+   "nome": "Combustione in fabbrica",
+   "micro": [
+    "comb"
+   ],
+   "macro": "IND",
+   "gas": [
+    "CO2",
+    "CH4",
+    "N2O"
+   ]
+  },
+  {
+   "id": "fgas",
+   "nome": "Gas refrigeranti e altri processi",
+   "micro": [
+    "fgas"
+   ],
+   "macro": "IND",
+   "gas": [
+    "CO2",
+    "F"
+   ]
+  },
+  {
+   "id": "cem",
+   "nome": "Cemento, processo",
+   "micro": [
+    "cem"
+   ],
+   "macro": "IND",
+   "gas": [
+    "CO2"
+   ]
+  },
+  {
+   "id": "chi",
+   "nome": "Chimica, processo",
+   "micro": [
+    "chi"
+   ],
+   "macro": "IND",
+   "gas": [
+    "CO2",
+    "CH4",
+    "N2O",
+    "F"
+   ]
+  },
+  {
+   "id": "met",
+   "nome": "Metalli, processo",
+   "micro": [
+    "met"
+   ],
+   "macro": "IND",
+   "gas": [
+    "CO2",
+    "F"
+   ]
+  },
+  {
+   "id": "str",
+   "nome": "Strada",
+   "micro": [
+    "str"
+   ],
+   "macro": "TRA",
+   "gas": [
+    "CO2",
+    "CH4",
+    "N2O"
+   ]
+  },
+  {
+   "id": "nav",
+   "nome": "Navi, treni e altro",
+   "micro": [
+    "nav"
+   ],
+   "macro": "TRA",
+   "gas": [
+    "CO2",
+    "CH4",
+    "N2O"
+   ]
+  },
+  {
+   "id": "aer",
+   "nome": "Aviazione",
+   "micro": [
+    "aer"
+   ],
+   "macro": "TRA",
+   "gas": [
+    "CO2",
+    "CH4",
+    "N2O"
+   ]
+  },
+  {
+   "id": "all",
+   "nome": "Allevamento",
+   "micro": [
+    "all"
+   ],
+   "macro": "AGR",
+   "gas": [
+    "CH4",
+    "N2O"
+   ]
+  },
+  {
+   "id": "suo",
+   "nome": "Suoli, riso, residui bruciati",
+   "micro": [
+    "suo"
+   ],
+   "macro": "AGR",
+   "gas": [
+    "CO2",
+    "CH4",
+    "N2O"
+   ]
+  },
+  {
+   "id": "car",
+   "nome": "Carbone",
+   "micro": [
+    "car"
+   ],
+   "macro": "COM",
+   "gas": [
+    "CO2",
+    "CH4"
+   ]
+  },
+  {
+   "id": "oil",
+   "nome": "Petrolio e gas",
+   "micro": [
+    "oil"
+   ],
+   "macro": "COM",
+   "gas": [
+    "CO2",
+    "CH4"
+   ]
+  },
+  {
+   "id": "raf",
+   "nome": "Raffinerie e altro",
+   "micro": [
+    "raf"
+   ],
+   "macro": "COM",
+   "gas": [
+    "CO2",
+    "N2O"
+   ]
+  },
+  {
+   "id": "lul",
+   "nome": "Uso del suolo (LULUCF)",
+   "micro": [
+    "lul"
+   ],
+   "macro": "LUL",
+   "gas": [
+    "CO2"
+   ]
+  },
+  {
+   "id": "edi",
+   "nome": "Edifici, tutte le voci",
+   "micro": [
+    "edi",
+    "alt"
+   ],
+   "macro": "EDI",
+   "gas": [
+    "CO2",
+    "CH4",
+    "N2O"
+   ]
+  },
+  {
+   "id": "acq",
+   "nome": "Acque reflue, rifiuti solidi e altri",
+   "micro": [
+    "acq",
+    "sol",
+    "arf"
+   ],
+   "macro": "RIF",
+   "gas": [
+    "CO2",
+    "CH4",
+    "N2O"
+   ]
+  },
+  {
+   "id": "n2o",
+   "nome": "N₂O indiretto e incendi fossili",
+   "micro": [
+    "n2o"
+   ],
+   "macro": "RIF",
+   "gas": [
+    "CO2",
+    "N2O"
+   ]
+  }
  ],
  "gas": [
   "g_co2",
@@ -1162,55 +1411,6 @@ window.DATI = {
    "desc": "Metano dalle discariche, compostaggio, incenerimento senza recupero di energia.",
    "ipcc": "4.A–C"
   },
-  "n2o": {
-   "v": [
-    0.231067196408168,
-    0.257699081094668,
-    0.234334091033665,
-    0.239309671549155,
-    0.232542835710683,
-    0.234522590449599,
-    0.237730085264391,
-    0.22032244167283,
-    0.236164879298019,
-    0.235295045575799,
-    0.242848316186484,
-    0.235142790912203,
-    0.229850443259366,
-    0.231573186647819,
-    0.240337609401632,
-    0.240414113339786,
-    0.242523061172741,
-    0.248624218755574,
-    0.242734124892571,
-    0.238529507188867,
-    0.248422538157839,
-    0.25327363658595,
-    0.252706541095636,
-    0.244217217454988,
-    0.24500609864536,
-    0.243992230471422,
-    0.239726326549791,
-    0.242056408479703,
-    0.241444618883711,
-    0.242166053063962,
-    0.229997452773395,
-    0.235360493863858,
-    0.236245938434651,
-    0.244002679971734,
-    0.246361773433877,
-    0.245193292430122
-   ],
-   "foglio": "total_by_sector",
-   "riga": 21,
-   "col0": 4,
-   "voce": "Waste / Other (Indirect N2O and fossil fuel fires)",
-   "estratto": "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/unep2026_total_by_sector.csv#L21",
-   "macro": "RIF",
-   "nome": "N₂O indiretto e incendi fossili",
-   "desc": "N₂O dalla deposizione di azoto; incendi di carbone e petrolio.",
-   "ipcc": "5.A–B"
-  },
   "arf": {
    "v": [
     0.0250423904384736,
@@ -1259,6 +1459,55 @@ window.DATI = {
    "nome": "Altri rifiuti",
    "desc": "Voce residuale.",
    "ipcc": "4.E"
+  },
+  "n2o": {
+   "v": [
+    0.231067196408168,
+    0.257699081094668,
+    0.234334091033665,
+    0.239309671549155,
+    0.232542835710683,
+    0.234522590449599,
+    0.237730085264391,
+    0.22032244167283,
+    0.236164879298019,
+    0.235295045575799,
+    0.242848316186484,
+    0.235142790912203,
+    0.229850443259366,
+    0.231573186647819,
+    0.240337609401632,
+    0.240414113339786,
+    0.242523061172741,
+    0.248624218755574,
+    0.242734124892571,
+    0.238529507188867,
+    0.248422538157839,
+    0.25327363658595,
+    0.252706541095636,
+    0.244217217454988,
+    0.24500609864536,
+    0.243992230471422,
+    0.239726326549791,
+    0.242056408479703,
+    0.241444618883711,
+    0.242166053063962,
+    0.229997452773395,
+    0.235360493863858,
+    0.236245938434651,
+    0.244002679971734,
+    0.246361773433877,
+    0.245193292430122
+   ],
+   "foglio": "total_by_sector",
+   "riga": 21,
+   "col0": 4,
+   "voce": "Waste / Other (Indirect N2O and fossil fuel fires)",
+   "estratto": "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/unep2026_total_by_sector.csv#L21",
+   "macro": "RIF",
+   "nome": "N₂O indiretto e incendi fossili",
+   "desc": "N₂O dalla deposizione di azoto; incendi di carbone e petrolio.",
+   "ipcc": "5.A–B"
   },
   "g_co2": {
    "v": [
@@ -2432,6 +2681,1111 @@ window.DATI = {
    "tipo": "Calcolato: −0,8 GtC × 3,664 (da carbonio a CO₂)",
    "url": "https://essd.copernicus.org/preprints/essd-2026-895/essd-2026-895.pdf#page=33",
    "gruppo": "flussi"
+  },
+  "eg_CO2_agr": {
+   "nome": "Agricoltura, CO₂",
+   "v": 0.15722008935601,
+   "anno": "2025",
+   "fonte": "F7",
+   "dove": "Foglio «GHG_by_sector_and_country», cella BH4835, in Mt",
+   "perim": "Mondo, compresi trasporti internazionali",
+   "u": "Gt CO₂eq",
+   "tipo": "Pubblicato",
+   "estratto": "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/edgar2026_mondo_per_settore_e_gas.csv#L2",
+   "url": "https://edgar.jrc.ec.europa.eu/booklet/EDGAR_2026_GHG_booklet_2026.xlsx"
+  },
+  "eg_CO2_pro": {
+   "nome": "Processi industriali, CO₂",
+   "v": 3.1552117708085996,
+   "anno": "2025",
+   "fonte": "F7",
+   "dove": "Foglio «GHG_by_sector_and_country», cella BH4840, in Mt",
+   "perim": "Mondo, compresi trasporti internazionali",
+   "u": "Gt CO₂eq",
+   "tipo": "Pubblicato",
+   "estratto": "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/edgar2026_mondo_per_settore_e_gas.csv#L3",
+   "url": "https://edgar.jrc.ec.europa.eu/booklet/EDGAR_2026_GHG_booklet_2026.xlsx"
+  },
+  "eg_CH4_agr": {
+   "nome": "Agricoltura, metano",
+   "v": 4.3495019047463,
+   "anno": "2025",
+   "fonte": "F7",
+   "dove": "Foglio «GHG_by_sector_and_country», cella BH4843, in Mt",
+   "perim": "Mondo, compresi trasporti internazionali; GWP100 AR5",
+   "u": "Gt CO₂eq",
+   "tipo": "Pubblicato",
+   "estratto": "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/edgar2026_mondo_per_settore_e_gas.csv#L4",
+   "url": "https://edgar.jrc.ec.europa.eu/booklet/EDGAR_2026_GHG_booklet_2026.xlsx"
+  },
+  "eg_CH4_edi": {
+   "nome": "Edifici, metano",
+   "v": 0.22389903882895998,
+   "anno": "2025",
+   "fonte": "F7",
+   "dove": "Foglio «GHG_by_sector_and_country», cella BH4844, in Mt",
+   "perim": "Mondo, compresi trasporti internazionali; GWP100 AR5",
+   "u": "Gt CO₂eq",
+   "tipo": "Pubblicato",
+   "estratto": "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/edgar2026_mondo_per_settore_e_gas.csv#L5",
+   "url": "https://edgar.jrc.ec.europa.eu/booklet/EDGAR_2026_GHG_booklet_2026.xlsx"
+  },
+  "eg_CH4_com": {
+   "nome": "Produzione di combustibili, metano",
+   "v": 3.2589287875118997,
+   "anno": "2025",
+   "fonte": "F7",
+   "dove": "Foglio «GHG_by_sector_and_country», cella BH4845, in Mt",
+   "perim": "Mondo, compresi trasporti internazionali; GWP100 AR5",
+   "u": "Gt CO₂eq",
+   "tipo": "Pubblicato",
+   "estratto": "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/edgar2026_mondo_per_settore_e_gas.csv#L6",
+   "url": "https://edgar.jrc.ec.europa.eu/booklet/EDGAR_2026_GHG_booklet_2026.xlsx"
+  },
+  "eg_CH4_ind": {
+   "nome": "Combustione in fabbrica, metano",
+   "v": 0.01928038694954,
+   "anno": "2025",
+   "fonte": "F7",
+   "dove": "Foglio «GHG_by_sector_and_country», cella BH4846, in Mt",
+   "perim": "Mondo, compresi trasporti internazionali; GWP100 AR5",
+   "u": "Gt CO₂eq",
+   "tipo": "Pubblicato",
+   "estratto": "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/edgar2026_mondo_per_settore_e_gas.csv#L7",
+   "url": "https://edgar.jrc.ec.europa.eu/booklet/EDGAR_2026_GHG_booklet_2026.xlsx"
+  },
+  "eg_CH4_ele": {
+   "nome": "Elettricità e calore, metano",
+   "v": 0.016589334846916,
+   "anno": "2025",
+   "fonte": "F7",
+   "dove": "Foglio «GHG_by_sector_and_country», cella BH4847, in Mt",
+   "perim": "Mondo, compresi trasporti internazionali; GWP100 AR5",
+   "u": "Gt CO₂eq",
+   "tipo": "Pubblicato",
+   "estratto": "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/edgar2026_mondo_per_settore_e_gas.csv#L8",
+   "url": "https://edgar.jrc.ec.europa.eu/booklet/EDGAR_2026_GHG_booklet_2026.xlsx"
+  },
+  "eg_CH4_pro": {
+   "nome": "Processi industriali, metano",
+   "v": 0.016489954680088,
+   "anno": "2025",
+   "fonte": "F7",
+   "dove": "Foglio «GHG_by_sector_and_country», cella BH4848, in Mt",
+   "perim": "Mondo, compresi trasporti internazionali; GWP100 AR5",
+   "u": "Gt CO₂eq",
+   "tipo": "Pubblicato",
+   "estratto": "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/edgar2026_mondo_per_settore_e_gas.csv#L9",
+   "url": "https://edgar.jrc.ec.europa.eu/booklet/EDGAR_2026_GHG_booklet_2026.xlsx"
+  },
+  "eg_CH4_tra": {
+   "nome": "Trasporti, metano",
+   "v": 0.033429125585999,
+   "anno": "2025",
+   "fonte": "F7",
+   "dove": "Foglio «GHG_by_sector_and_country», cella BH4849, in Mt",
+   "perim": "Mondo, compresi trasporti internazionali; GWP100 AR5",
+   "u": "Gt CO₂eq",
+   "tipo": "Pubblicato",
+   "estratto": "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/edgar2026_mondo_per_settore_e_gas.csv#L10",
+   "url": "https://edgar.jrc.ec.europa.eu/booklet/EDGAR_2026_GHG_booklet_2026.xlsx"
+  },
+  "eg_CH4_rif": {
+   "nome": "Rifiuti, metano",
+   "v": 1.6286879439126,
+   "anno": "2025",
+   "fonte": "F7",
+   "dove": "Foglio «GHG_by_sector_and_country», cella BH4850, in Mt",
+   "perim": "Mondo, compresi trasporti internazionali; GWP100 AR5",
+   "u": "Gt CO₂eq",
+   "tipo": "Pubblicato",
+   "estratto": "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/edgar2026_mondo_per_settore_e_gas.csv#L11",
+   "url": "https://edgar.jrc.ec.europa.eu/booklet/EDGAR_2026_GHG_booklet_2026.xlsx"
+  },
+  "eg_F_pro": {
+   "nome": "Processi industriali, gas fluorurati",
+   "v": 1.7758857974685,
+   "anno": "2025",
+   "fonte": "F7",
+   "dove": "Foglio «GHG_by_sector_and_country», cella BH4851, in Mt",
+   "perim": "Mondo, compresi trasporti internazionali; GWP100 AR5",
+   "u": "Gt CO₂eq",
+   "tipo": "Pubblicato",
+   "estratto": "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/edgar2026_mondo_per_settore_e_gas.csv#L12",
+   "url": "https://edgar.jrc.ec.europa.eu/booklet/EDGAR_2026_GHG_booklet_2026.xlsx"
+  },
+  "eg_N2O_agr": {
+   "nome": "Agricoltura, N₂O",
+   "v": 1.8159351025969999,
+   "anno": "2025",
+   "fonte": "F7",
+   "dove": "Foglio «GHG_by_sector_and_country», cella BH4852, in Mt",
+   "perim": "Mondo, compresi trasporti internazionali; GWP100 AR5",
+   "u": "Gt CO₂eq",
+   "tipo": "Pubblicato",
+   "estratto": "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/edgar2026_mondo_per_settore_e_gas.csv#L13",
+   "url": "https://edgar.jrc.ec.europa.eu/booklet/EDGAR_2026_GHG_booklet_2026.xlsx"
+  },
+  "eg_N2O_edi": {
+   "nome": "Edifici, N₂O",
+   "v": 0.06252262828353,
+   "anno": "2025",
+   "fonte": "F7",
+   "dove": "Foglio «GHG_by_sector_and_country», cella BH4853, in Mt",
+   "perim": "Mondo, compresi trasporti internazionali; GWP100 AR5",
+   "u": "Gt CO₂eq",
+   "tipo": "Pubblicato",
+   "estratto": "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/edgar2026_mondo_per_settore_e_gas.csv#L14",
+   "url": "https://edgar.jrc.ec.europa.eu/booklet/EDGAR_2026_GHG_booklet_2026.xlsx"
+  },
+  "eg_N2O_com": {
+   "nome": "Produzione di combustibili, N₂O",
+   "v": 0.0084748429888469,
+   "anno": "2025",
+   "fonte": "F7",
+   "dove": "Foglio «GHG_by_sector_and_country», cella BH4854, in Mt",
+   "perim": "Mondo, compresi trasporti internazionali; GWP100 AR5",
+   "u": "Gt CO₂eq",
+   "tipo": "Pubblicato",
+   "estratto": "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/edgar2026_mondo_per_settore_e_gas.csv#L15",
+   "url": "https://edgar.jrc.ec.europa.eu/booklet/EDGAR_2026_GHG_booklet_2026.xlsx"
+  },
+  "eg_N2O_ind": {
+   "nome": "Combustione in fabbrica, N₂O",
+   "v": 0.025401923546334998,
+   "anno": "2025",
+   "fonte": "F7",
+   "dove": "Foglio «GHG_by_sector_and_country», cella BH4855, in Mt",
+   "perim": "Mondo, compresi trasporti internazionali; GWP100 AR5",
+   "u": "Gt CO₂eq",
+   "tipo": "Pubblicato",
+   "estratto": "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/edgar2026_mondo_per_settore_e_gas.csv#L16",
+   "url": "https://edgar.jrc.ec.europa.eu/booklet/EDGAR_2026_GHG_booklet_2026.xlsx"
+  },
+  "eg_N2O_ele": {
+   "nome": "Elettricità e calore, N₂O",
+   "v": 0.1416590785996,
+   "anno": "2025",
+   "fonte": "F7",
+   "dove": "Foglio «GHG_by_sector_and_country», cella BH4856, in Mt",
+   "perim": "Mondo, compresi trasporti internazionali; GWP100 AR5",
+   "u": "Gt CO₂eq",
+   "tipo": "Pubblicato",
+   "estratto": "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/edgar2026_mondo_per_settore_e_gas.csv#L17",
+   "url": "https://edgar.jrc.ec.europa.eu/booklet/EDGAR_2026_GHG_booklet_2026.xlsx"
+  },
+  "eg_N2O_pro": {
+   "nome": "Processi industriali, N₂O",
+   "v": 0.43130041577321,
+   "anno": "2025",
+   "fonte": "F7",
+   "dove": "Foglio «GHG_by_sector_and_country», cella BH4857, in Mt",
+   "perim": "Mondo, compresi trasporti internazionali; GWP100 AR5",
+   "u": "Gt CO₂eq",
+   "tipo": "Pubblicato",
+   "estratto": "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/edgar2026_mondo_per_settore_e_gas.csv#L18",
+   "url": "https://edgar.jrc.ec.europa.eu/booklet/EDGAR_2026_GHG_booklet_2026.xlsx"
+  },
+  "eg_N2O_tra": {
+   "nome": "Trasporti, N₂O",
+   "v": 0.11627525362683,
+   "anno": "2025",
+   "fonte": "F7",
+   "dove": "Foglio «GHG_by_sector_and_country», cella BH4858, in Mt",
+   "perim": "Mondo, compresi trasporti internazionali; GWP100 AR5",
+   "u": "Gt CO₂eq",
+   "tipo": "Pubblicato",
+   "estratto": "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/edgar2026_mondo_per_settore_e_gas.csv#L19",
+   "url": "https://edgar.jrc.ec.europa.eu/booklet/EDGAR_2026_GHG_booklet_2026.xlsx"
+  },
+  "eg_N2O_rif": {
+   "nome": "Rifiuti, N₂O",
+   "v": 0.26309492214705,
+   "anno": "2025",
+   "fonte": "F7",
+   "dove": "Foglio «GHG_by_sector_and_country», cella BH4859, in Mt",
+   "perim": "Mondo, compresi trasporti internazionali; GWP100 AR5",
+   "u": "Gt CO₂eq",
+   "tipo": "Pubblicato",
+   "estratto": "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/edgar2026_mondo_per_settore_e_gas.csv#L20",
+   "url": "https://edgar.jrc.ec.europa.eu/booklet/EDGAR_2026_GHG_booklet_2026.xlsx"
+  },
+  "x_ele_CH4": {
+   "nome": "Elettricità e calore: metano",
+   "v": 0.016530087222462728,
+   "anno": "2025",
+   "fonte": "F7",
+   "perim": "Parte di questa voce dovuta a questo gas",
+   "u": "Gt CO₂eq",
+   "tipo": "Calcolato: convertito da AR5 (28) ad AR6 (27,9)",
+   "inp": [
+    "d:eg_CH4_ele"
+   ]
+  },
+  "x_ele_N2O": {
+   "nome": "Elettricità e calore: N₂O",
+   "v": 0.14593557908562566,
+   "anno": "2025",
+   "fonte": "F7",
+   "perim": "Parte di questa voce dovuta a questo gas",
+   "u": "Gt CO₂eq",
+   "tipo": "Calcolato: convertito da AR5 (265) ad AR6 (273)",
+   "inp": [
+    "d:eg_N2O_ele"
+   ]
+  },
+  "x_ele_CO2": {
+   "nome": "Elettricità e calore: CO₂",
+   "v": 15.65314784236261,
+   "anno": "2025",
+   "fonte": "F7",
+   "perim": "Parte di questa voce dovuta a questo gas",
+   "u": "Gt CO₂eq",
+   "tipo": "Calcolato: totale della voce meno gli altri gas",
+   "inp": [
+    "s:ele:2025",
+    "d:x_ele_CH4",
+    "d:x_ele_N2O"
+   ]
+  },
+  "x_comb_CH4": {
+   "nome": "Combustione in fabbrica: metano",
+   "v": 0.019211528424720212,
+   "anno": "2025",
+   "fonte": "F7",
+   "perim": "Parte di questa voce dovuta a questo gas",
+   "u": "Gt CO₂eq",
+   "tipo": "Calcolato: convertito da AR5 (28) ad AR6 (27,9)",
+   "inp": [
+    "d:eg_CH4_ind"
+   ]
+  },
+  "x_comb_N2O": {
+   "nome": "Combustione in fabbrica: N₂O",
+   "v": 0.02616877406848851,
+   "anno": "2025",
+   "fonte": "F7",
+   "perim": "Parte di questa voce dovuta a questo gas",
+   "u": "Gt CO₂eq",
+   "tipo": "Calcolato: convertito da AR5 (265) ad AR6 (273)",
+   "inp": [
+    "d:eg_N2O_ind"
+   ]
+  },
+  "x_comb_CO2": {
+   "nome": "Combustione in fabbrica: CO₂",
+   "v": 6.208839251271471,
+   "anno": "2025",
+   "fonte": "F7",
+   "perim": "Parte di questa voce dovuta a questo gas",
+   "u": "Gt CO₂eq",
+   "tipo": "Calcolato: totale della voce meno gli altri gas",
+   "inp": [
+    "s:comb:2025",
+    "d:x_comb_CH4",
+    "d:x_comb_N2O"
+   ]
+  },
+  "x_edi_CH4": {
+   "nome": "Edifici, tutte le voci: metano",
+   "v": 0.22309939940457083,
+   "anno": "2025",
+   "fonte": "F7",
+   "perim": "Parte di questa voce dovuta a questo gas",
+   "u": "Gt CO₂eq",
+   "tipo": "Calcolato: convertito da AR5 (28) ad AR6 (27,9)",
+   "inp": [
+    "d:eg_CH4_edi"
+   ]
+  },
+  "x_edi_N2O": {
+   "nome": "Edifici, tutte le voci: N₂O",
+   "v": 0.06441010385435354,
+   "anno": "2025",
+   "fonte": "F7",
+   "perim": "Parte di questa voce dovuta a questo gas",
+   "u": "Gt CO₂eq",
+   "tipo": "Calcolato: convertito da AR5 (265) ad AR6 (273)",
+   "inp": [
+    "d:eg_N2O_edi"
+   ]
+  },
+  "x_edi_CO2": {
+   "nome": "Edifici, tutte le voci: CO₂",
+   "v": 3.284340657001546,
+   "anno": "2025",
+   "fonte": "F7",
+   "perim": "Parte di questa voce dovuta a questo gas",
+   "u": "Gt CO₂eq",
+   "tipo": "Calcolato: totale della voce meno gli altri gas",
+   "inp": [
+    "s:edi:2025",
+    "s:alt:2025",
+    "d:x_edi_CH4",
+    "d:x_edi_N2O"
+   ]
+  },
+  "x_acq_CH4": {
+   "nome": "Acque reflue, rifiuti solidi e altri: metano",
+   "v": 1.6228712012557693,
+   "anno": "2025",
+   "fonte": "F7",
+   "perim": "Parte di questa voce dovuta a questo gas",
+   "u": "Gt CO₂eq",
+   "tipo": "Calcolato: convertito da AR5 (28) ad AR6 (27,9)",
+   "inp": [
+    "d:eg_CH4_rif"
+   ]
+  },
+  "x_acq_N2O": {
+   "nome": "Acque reflue, rifiuti solidi e altri: N₂O",
+   "v": 0.27103741036281,
+   "anno": "2025",
+   "fonte": "F7",
+   "perim": "Parte di questa voce dovuta a questo gas",
+   "u": "Gt CO₂eq",
+   "tipo": "Calcolato: convertito da AR5 (265) ad AR6 (273)",
+   "inp": [
+    "d:eg_N2O_rif"
+   ]
+  },
+  "x_acq_CO2": {
+   "nome": "Acque reflue, rifiuti solidi e altri: CO₂",
+   "v": 0.04452231760994918,
+   "anno": "2025",
+   "fonte": "F7",
+   "perim": "Parte di questa voce dovuta a questo gas",
+   "u": "Gt CO₂eq",
+   "tipo": "Calcolato: totale della voce meno gli altri gas",
+   "inp": [
+    "s:acq:2025",
+    "s:sol:2025",
+    "s:arf:2025",
+    "d:x_acq_CH4",
+    "d:x_acq_N2O"
+   ]
+  },
+  "x_cem_CO2": {
+   "nome": "Cemento, processo: CO₂",
+   "v": 1.40936636264475,
+   "anno": "2025",
+   "fonte": "F1",
+   "perim": "Parte di questa voce dovuta a questo gas",
+   "u": "Gt CO₂eq",
+   "tipo": "Calcolato: la voce contiene solo CO₂",
+   "inp": [
+    "s:cem:2025"
+   ]
+  },
+  "x_lul_CO2": {
+   "nome": "Uso del suolo (LULUCF): CO₂",
+   "v": 4.1,
+   "anno": "2025",
+   "fonte": "F1",
+   "perim": "Parte di questa voce dovuta a questo gas",
+   "u": "Gt CO₂eq",
+   "tipo": "Calcolato: la voce contiene solo CO₂",
+   "inp": [
+    "s:lul:2025"
+   ]
+  },
+  "i18_10.2_CH4": {
+   "nome": "Road, metano",
+   "v": 0.0270618427190241,
+   "anno": "2018",
+   "fonte": "F2",
+   "dove": "Foglio «sectors_2018», cella H45",
+   "perim": "Serve solo a ripartire i gas dentro il settore",
+   "u": "Gt CO₂eq",
+   "tipo": "Pubblicato",
+   "estratto": "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/ipcc_ar6_gas_per_sottosettore_2018.csv#L45",
+   "url": "https://github.com/mcc-apsis/AR6-Emissions-trends-and-drivers/blob/e1bd56082ac033efffb675d467a9f2428523ad75/R/Analysis%20and%20figures%20for%20ESSD%20paper/Results/Data/ipcc_ar6_gas_data_2021-11-12.xlsx"
+  },
+  "i18_10.3_CH4": {
+   "nome": "Rail, metano",
+   "v": 0.00013906703220615,
+   "anno": "2018",
+   "fonte": "F2",
+   "dove": "Foglio «sectors_2018», cella H46",
+   "perim": "Serve solo a ripartire i gas dentro il settore",
+   "u": "Gt CO₂eq",
+   "tipo": "Pubblicato",
+   "estratto": "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/ipcc_ar6_gas_per_sottosettore_2018.csv#L46",
+   "url": "https://github.com/mcc-apsis/AR6-Emissions-trends-and-drivers/blob/e1bd56082ac033efffb675d467a9f2428523ad75/R/Analysis%20and%20figures%20for%20ESSD%20paper/Results/Data/ipcc_ar6_gas_data_2021-11-12.xlsx"
+  },
+  "i18_10.4_CH4": {
+   "nome": "Inland Shipping, metano",
+   "v": 0.000439106981887962,
+   "anno": "2018",
+   "fonte": "F2",
+   "dove": "Foglio «sectors_2018», cella H47",
+   "perim": "Serve solo a ripartire i gas dentro il settore",
+   "u": "Gt CO₂eq",
+   "tipo": "Pubblicato",
+   "estratto": "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/ipcc_ar6_gas_per_sottosettore_2018.csv#L47",
+   "url": "https://github.com/mcc-apsis/AR6-Emissions-trends-and-drivers/blob/e1bd56082ac033efffb675d467a9f2428523ad75/R/Analysis%20and%20figures%20for%20ESSD%20paper/Results/Data/ipcc_ar6_gas_data_2021-11-12.xlsx"
+  },
+  "i18_10.7_CH4": {
+   "nome": "International Shipping, metano",
+   "v": 0.00173400425162261,
+   "anno": "2018",
+   "fonte": "F2",
+   "dove": "Foglio «sectors_2018», cella H50",
+   "perim": "Serve solo a ripartire i gas dentro il settore",
+   "u": "Gt CO₂eq",
+   "tipo": "Pubblicato",
+   "estratto": "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/ipcc_ar6_gas_per_sottosettore_2018.csv#L50",
+   "url": "https://github.com/mcc-apsis/AR6-Emissions-trends-and-drivers/blob/e1bd56082ac033efffb675d467a9f2428523ad75/R/Analysis%20and%20figures%20for%20ESSD%20paper/Results/Data/ipcc_ar6_gas_data_2021-11-12.xlsx"
+  },
+  "i18_10.1_CH4": {
+   "nome": "Domestic Aviation, metano",
+   "v": 7.33301521583562e-05,
+   "anno": "2018",
+   "fonte": "F2",
+   "dove": "Foglio «sectors_2018», cella H44",
+   "perim": "Serve solo a ripartire i gas dentro il settore",
+   "u": "Gt CO₂eq",
+   "tipo": "Pubblicato",
+   "estratto": "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/ipcc_ar6_gas_per_sottosettore_2018.csv#L44",
+   "url": "https://github.com/mcc-apsis/AR6-Emissions-trends-and-drivers/blob/e1bd56082ac033efffb675d467a9f2428523ad75/R/Analysis%20and%20figures%20for%20ESSD%20paper/Results/Data/ipcc_ar6_gas_data_2021-11-12.xlsx"
+  },
+  "i18_10.6_CH4": {
+   "nome": "International Aviation, metano",
+   "v": 0.00011579928875145,
+   "anno": "2018",
+   "fonte": "F2",
+   "dove": "Foglio «sectors_2018», cella H49",
+   "perim": "Serve solo a ripartire i gas dentro il settore",
+   "u": "Gt CO₂eq",
+   "tipo": "Pubblicato",
+   "estratto": "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/ipcc_ar6_gas_per_sottosettore_2018.csv#L49",
+   "url": "https://github.com/mcc-apsis/AR6-Emissions-trends-and-drivers/blob/e1bd56082ac033efffb675d467a9f2428523ad75/R/Analysis%20and%20figures%20for%20ESSD%20paper/Results/Data/ipcc_ar6_gas_data_2021-11-12.xlsx"
+  },
+  "x_str_CH4": {
+   "nome": "Strada: metano",
+   "v": 0.030491433411323172,
+   "anno": "2025",
+   "fonte": "F7",
+   "perim": "Parte di questa voce dovuta a questo gas",
+   "u": "Gt CO₂eq",
+   "tipo": "Stimato: totale dei trasporti ripartito con le proporzioni IPCC del 2018",
+   "inp": [
+    "d:eg_CH4_tra",
+    "d:i18_10.2_CH4",
+    "d:i18_10.3_CH4",
+    "d:i18_10.4_CH4",
+    "d:i18_10.7_CH4",
+    "d:i18_10.1_CH4",
+    "d:i18_10.6_CH4"
+   ],
+   "stima": 1
+  },
+  "x_nav_CH4": {
+   "nome": "Navi, treni e altro: metano",
+   "v": 0.0026052043224184603,
+   "anno": "2025",
+   "fonte": "F7",
+   "perim": "Parte di questa voce dovuta a questo gas",
+   "u": "Gt CO₂eq",
+   "tipo": "Stimato: totale dei trasporti ripartito con le proporzioni IPCC del 2018",
+   "inp": [
+    "d:eg_CH4_tra",
+    "d:i18_10.2_CH4",
+    "d:i18_10.3_CH4",
+    "d:i18_10.4_CH4",
+    "d:i18_10.7_CH4",
+    "d:i18_10.1_CH4",
+    "d:i18_10.6_CH4"
+   ],
+   "stima": 1
+  },
+  "x_aer_CH4": {
+   "nome": "Aviazione: metano",
+   "v": 0.0002130981180216577,
+   "anno": "2025",
+   "fonte": "F7",
+   "perim": "Parte di questa voce dovuta a questo gas",
+   "u": "Gt CO₂eq",
+   "tipo": "Stimato: totale dei trasporti ripartito con le proporzioni IPCC del 2018",
+   "inp": [
+    "d:eg_CH4_tra",
+    "d:i18_10.2_CH4",
+    "d:i18_10.3_CH4",
+    "d:i18_10.4_CH4",
+    "d:i18_10.7_CH4",
+    "d:i18_10.1_CH4",
+    "d:i18_10.6_CH4"
+   ],
+   "stima": 1
+  },
+  "i18_10.2_N2O": {
+   "nome": "Road, N₂O",
+   "v": 0.0686437293628245,
+   "anno": "2018",
+   "fonte": "F2",
+   "dove": "Foglio «sectors_2018», cella H72",
+   "perim": "Serve solo a ripartire i gas dentro il settore",
+   "u": "Gt CO₂eq",
+   "tipo": "Pubblicato",
+   "estratto": "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/ipcc_ar6_gas_per_sottosettore_2018.csv#L72",
+   "url": "https://github.com/mcc-apsis/AR6-Emissions-trends-and-drivers/blob/e1bd56082ac033efffb675d467a9f2428523ad75/R/Analysis%20and%20figures%20for%20ESSD%20paper/Results/Data/ipcc_ar6_gas_data_2021-11-12.xlsx"
+  },
+  "i18_10.3_N2O": {
+   "nome": "Rail, N₂O",
+   "v": 0.0095463596310537,
+   "anno": "2018",
+   "fonte": "F2",
+   "dove": "Foglio «sectors_2018», cella H73",
+   "perim": "Serve solo a ripartire i gas dentro il settore",
+   "u": "Gt CO₂eq",
+   "tipo": "Pubblicato",
+   "estratto": "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/ipcc_ar6_gas_per_sottosettore_2018.csv#L73",
+   "url": "https://github.com/mcc-apsis/AR6-Emissions-trends-and-drivers/blob/e1bd56082ac033efffb675d467a9f2428523ad75/R/Analysis%20and%20figures%20for%20ESSD%20paper/Results/Data/ipcc_ar6_gas_data_2021-11-12.xlsx"
+  },
+  "i18_10.4_N2O": {
+   "nome": "Inland Shipping, N₂O",
+   "v": 0.00126796373907731,
+   "anno": "2018",
+   "fonte": "F2",
+   "dove": "Foglio «sectors_2018», cella H74",
+   "perim": "Serve solo a ripartire i gas dentro il settore",
+   "u": "Gt CO₂eq",
+   "tipo": "Pubblicato",
+   "estratto": "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/ipcc_ar6_gas_per_sottosettore_2018.csv#L74",
+   "url": "https://github.com/mcc-apsis/AR6-Emissions-trends-and-drivers/blob/e1bd56082ac033efffb675d467a9f2428523ad75/R/Analysis%20and%20figures%20for%20ESSD%20paper/Results/Data/ipcc_ar6_gas_data_2021-11-12.xlsx"
+  },
+  "i18_10.7_N2O": {
+   "nome": "International Shipping, N₂O",
+   "v": 0.00500918471240493,
+   "anno": "2018",
+   "fonte": "F2",
+   "dove": "Foglio «sectors_2018», cella H77",
+   "perim": "Serve solo a ripartire i gas dentro il settore",
+   "u": "Gt CO₂eq",
+   "tipo": "Pubblicato",
+   "estratto": "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/ipcc_ar6_gas_per_sottosettore_2018.csv#L77",
+   "url": "https://github.com/mcc-apsis/AR6-Emissions-trends-and-drivers/blob/e1bd56082ac033efffb675d467a9f2428523ad75/R/Analysis%20and%20figures%20for%20ESSD%20paper/Results/Data/ipcc_ar6_gas_data_2021-11-12.xlsx"
+  },
+  "i18_10.1_N2O": {
+   "nome": "Domestic Aviation, N₂O",
+   "v": 0.00296579706511124,
+   "anno": "2018",
+   "fonte": "F2",
+   "dove": "Foglio «sectors_2018», cella H71",
+   "perim": "Serve solo a ripartire i gas dentro il settore",
+   "u": "Gt CO₂eq",
+   "tipo": "Pubblicato",
+   "estratto": "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/ipcc_ar6_gas_per_sottosettore_2018.csv#L71",
+   "url": "https://github.com/mcc-apsis/AR6-Emissions-trends-and-drivers/blob/e1bd56082ac033efffb675d467a9f2428523ad75/R/Analysis%20and%20figures%20for%20ESSD%20paper/Results/Data/ipcc_ar6_gas_data_2021-11-12.xlsx"
+  },
+  "i18_10.6_N2O": {
+   "nome": "International Aviation, N₂O",
+   "v": 0.004649329286238,
+   "anno": "2018",
+   "fonte": "F2",
+   "dove": "Foglio «sectors_2018», cella H76",
+   "perim": "Serve solo a ripartire i gas dentro il settore",
+   "u": "Gt CO₂eq",
+   "tipo": "Pubblicato",
+   "estratto": "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/ipcc_ar6_gas_per_sottosettore_2018.csv#L76",
+   "url": "https://github.com/mcc-apsis/AR6-Emissions-trends-and-drivers/blob/e1bd56082ac033efffb675d467a9f2428523ad75/R/Analysis%20and%20figures%20for%20ESSD%20paper/Results/Data/ipcc_ar6_gas_data_2021-11-12.xlsx"
+  },
+  "x_str_N2O": {
+   "nome": "Strada: N₂O",
+   "v": 0.08929527511912003,
+   "anno": "2025",
+   "fonte": "F7",
+   "perim": "Parte di questa voce dovuta a questo gas",
+   "u": "Gt CO₂eq",
+   "tipo": "Stimato: totale dei trasporti ripartito con le proporzioni IPCC del 2018",
+   "inp": [
+    "d:eg_N2O_tra",
+    "d:i18_10.2_N2O",
+    "d:i18_10.3_N2O",
+    "d:i18_10.4_N2O",
+    "d:i18_10.7_N2O",
+    "d:i18_10.1_N2O",
+    "d:i18_10.6_N2O"
+   ],
+   "stima": 1
+  },
+  "x_nav_N2O": {
+   "nome": "Navi, treni e altro: N₂O",
+   "v": 0.02058402887918977,
+   "anno": "2025",
+   "fonte": "F7",
+   "perim": "Parte di questa voce dovuta a questo gas",
+   "u": "Gt CO₂eq",
+   "tipo": "Stimato: totale dei trasporti ripartito con le proporzioni IPCC del 2018",
+   "inp": [
+    "d:eg_N2O_tra",
+    "d:i18_10.2_N2O",
+    "d:i18_10.3_N2O",
+    "d:i18_10.4_N2O",
+    "d:i18_10.7_N2O",
+    "d:i18_10.1_N2O",
+    "d:i18_10.6_N2O"
+   ],
+   "stima": 1
+  },
+  "x_aer_N2O": {
+   "nome": "Aviazione: N₂O",
+   "v": 0.009906145964424495,
+   "anno": "2025",
+   "fonte": "F7",
+   "perim": "Parte di questa voce dovuta a questo gas",
+   "u": "Gt CO₂eq",
+   "tipo": "Stimato: totale dei trasporti ripartito con le proporzioni IPCC del 2018",
+   "inp": [
+    "d:eg_N2O_tra",
+    "d:i18_10.2_N2O",
+    "d:i18_10.3_N2O",
+    "d:i18_10.4_N2O",
+    "d:i18_10.7_N2O",
+    "d:i18_10.1_N2O",
+    "d:i18_10.6_N2O"
+   ],
+   "stima": 1
+  },
+  "x_str_CO2": {
+   "nome": "Strada: CO₂",
+   "v": 6.361250379778687,
+   "anno": "2025",
+   "fonte": "F7",
+   "perim": "Parte di questa voce dovuta a questo gas",
+   "u": "Gt CO₂eq",
+   "tipo": "Stimato: totale della voce meno gli altri gas",
+   "inp": [
+    "s:str:2025",
+    "d:x_str_CH4",
+    "d:x_str_N2O"
+   ],
+   "stima": 1
+  },
+  "x_nav_CO2": {
+   "nome": "Navi, treni e altro: CO₂",
+   "v": 1.2065506034116518,
+   "anno": "2025",
+   "fonte": "F7",
+   "perim": "Parte di questa voce dovuta a questo gas",
+   "u": "Gt CO₂eq",
+   "tipo": "Stimato: totale della voce meno gli altri gas",
+   "inp": [
+    "s:nav:2025",
+    "d:x_nav_CH4",
+    "d:x_nav_N2O"
+   ],
+   "stima": 1
+  },
+  "x_aer_CO2": {
+   "nome": "Aviazione: CO₂",
+   "v": 1.0531845754969738,
+   "anno": "2025",
+   "fonte": "F7",
+   "perim": "Parte di questa voce dovuta a questo gas",
+   "u": "Gt CO₂eq",
+   "tipo": "Stimato: totale della voce meno gli altri gas",
+   "inp": [
+    "s:aer:2025",
+    "d:x_aer_CH4",
+    "d:x_aer_N2O"
+   ],
+   "stima": 1
+  },
+  "i18_7.2_N2O": {
+   "nome": "Manure management (N2O, CH4), N₂O",
+   "v": 0.0892721016108337,
+   "anno": "2018",
+   "fonte": "F2",
+   "dove": "Foglio «sectors_2018», cella H62",
+   "perim": "Serve solo a ripartire i gas dentro il settore",
+   "u": "Gt CO₂eq",
+   "tipo": "Pubblicato",
+   "estratto": "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/ipcc_ar6_gas_per_sottosettore_2018.csv#L62",
+   "url": "https://github.com/mcc-apsis/AR6-Emissions-trends-and-drivers/blob/e1bd56082ac033efffb675d467a9f2428523ad75/R/Analysis%20and%20figures%20for%20ESSD%20paper/Results/Data/ipcc_ar6_gas_data_2021-11-12.xlsx"
+  },
+  "i18_7.2_CH4": {
+   "nome": "Manure management (N2O, CH4), metano",
+   "v": 0.332133385690793,
+   "anno": "2018",
+   "fonte": "F2",
+   "dove": "Foglio «sectors_2018», cella H35",
+   "perim": "Serve solo a ripartire i gas dentro il settore",
+   "u": "Gt CO₂eq",
+   "tipo": "Pubblicato",
+   "estratto": "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/ipcc_ar6_gas_per_sottosettore_2018.csv#L35",
+   "url": "https://github.com/mcc-apsis/AR6-Emissions-trends-and-drivers/blob/e1bd56082ac033efffb675d467a9f2428523ad75/R/Analysis%20and%20figures%20for%20ESSD%20paper/Results/Data/ipcc_ar6_gas_data_2021-11-12.xlsx"
+  },
+  "i18_7.1_CH4": {
+   "nome": "Enteric Fermentation (CH4), metano",
+   "v": 2.9263944815595,
+   "anno": "2018",
+   "fonte": "F2",
+   "dove": "Foglio «sectors_2018», cella H34",
+   "perim": "Serve solo a ripartire i gas dentro il settore",
+   "u": "Gt CO₂eq",
+   "tipo": "Pubblicato",
+   "estratto": "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/ipcc_ar6_gas_per_sottosettore_2018.csv#L34",
+   "url": "https://github.com/mcc-apsis/AR6-Emissions-trends-and-drivers/blob/e1bd56082ac033efffb675d467a9f2428523ad75/R/Analysis%20and%20figures%20for%20ESSD%20paper/Results/Data/ipcc_ar6_gas_data_2021-11-12.xlsx"
+  },
+  "x_all_N2O": {
+   "nome": "Allevamento: N₂O",
+   "v": 0.09705732352714805,
+   "anno": "2025",
+   "fonte": "F7",
+   "perim": "Parte di questa voce dovuta a questo gas",
+   "u": "Gt CO₂eq",
+   "tipo": "Stimato: quota di N₂O nell'allevamento, IPCC 2018, applicata al 2025",
+   "inp": [
+    "s:all:2025",
+    "d:i18_7.2_N2O",
+    "d:i18_7.2_CH4",
+    "d:i18_7.1_CH4"
+   ],
+   "stima": 1
+  },
+  "x_all_CH4": {
+   "nome": "Allevamento: metano",
+   "v": 3.5426968529612717,
+   "anno": "2025",
+   "fonte": "F7",
+   "perim": "Parte di questa voce dovuta a questo gas",
+   "u": "Gt CO₂eq",
+   "tipo": "Stimato: totale della voce meno N₂O",
+   "inp": [
+    "s:all:2025",
+    "d:x_all_N2O"
+   ],
+   "stima": 1
+  },
+  "x_suo_CO2": {
+   "nome": "Suoli, riso, residui bruciati: CO₂",
+   "v": 0.15722008935601,
+   "anno": "2025",
+   "fonte": "F7",
+   "perim": "Parte di questa voce dovuta a questo gas",
+   "u": "Gt CO₂eq",
+   "tipo": "Calcolato: tutta la CO₂ agricola, da urea e calcitazione",
+   "inp": [
+    "d:eg_CO2_agr"
+   ]
+  },
+  "x_suo_CH4": {
+   "nome": "Suoli, riso, residui bruciati: metano",
+   "v": 0.7912711164109343,
+   "anno": "2025",
+   "fonte": "F7",
+   "perim": "Parte di questa voce dovuta a questo gas",
+   "u": "Gt CO₂eq",
+   "tipo": "Stimato: metano agricolo (AR6) meno quello dell'allevamento",
+   "inp": [
+    "d:eg_CH4_agr",
+    "d:x_all_CH4"
+   ],
+   "stima": 1
+  },
+  "x_suo_N2O": {
+   "nome": "Suoli, riso, residui bruciati: N₂O",
+   "v": 1.7478337784045057,
+   "anno": "2025",
+   "fonte": "F7",
+   "perim": "Parte di questa voce dovuta a questo gas",
+   "u": "Gt CO₂eq",
+   "tipo": "Stimato: totale della voce meno CO₂ e metano",
+   "inp": [
+    "s:suo:2025",
+    "d:x_suo_CO2",
+    "d:x_suo_CH4"
+   ],
+   "stima": 1
+  },
+  "i18_11.2_F": {
+   "nome": "Chemicals, gas fluorurati",
+   "v": 0.146444203254567,
+   "anno": "2018",
+   "fonte": "F2",
+   "dove": "Foglio «sectors_2018», cella H106",
+   "perim": "Serve solo a ripartire i gas dentro il settore",
+   "u": "Gt CO₂eq",
+   "tipo": "Pubblicato",
+   "estratto": "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/ipcc_ar6_gas_per_sottosettore_2018.csv#L106",
+   "url": "https://github.com/mcc-apsis/AR6-Emissions-trends-and-drivers/blob/e1bd56082ac033efffb675d467a9f2428523ad75/R/Analysis%20and%20figures%20for%20ESSD%20paper/Results/Data/ipcc_ar6_gas_data_2021-11-12.xlsx"
+  },
+  "i18_11.1_F": {
+   "nome": "Metals, gas fluorurati",
+   "v": 0.040778954867,
+   "anno": "2018",
+   "fonte": "F2",
+   "dove": "Foglio «sectors_2018», cella H105",
+   "perim": "Serve solo a ripartire i gas dentro il settore",
+   "u": "Gt CO₂eq",
+   "tipo": "Pubblicato",
+   "estratto": "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/ipcc_ar6_gas_per_sottosettore_2018.csv#L105",
+   "url": "https://github.com/mcc-apsis/AR6-Emissions-trends-and-drivers/blob/e1bd56082ac033efffb675d467a9f2428523ad75/R/Analysis%20and%20figures%20for%20ESSD%20paper/Results/Data/ipcc_ar6_gas_data_2021-11-12.xlsx"
+  },
+  "x_chi_F": {
+   "nome": "Chimica, processo: gas fluorurati",
+   "v": 0.146444203254567,
+   "anno": "2025",
+   "fonte": "F2",
+   "perim": "Parte di questa voce dovuta a questo gas",
+   "u": "Gt CO₂eq",
+   "tipo": "Stimato: come nel 2018, ultimo dato per sottosettore",
+   "inp": [
+    "d:i18_11.2_F"
+   ],
+   "stima": 1
+  },
+  "x_met_F": {
+   "nome": "Metalli, processo: gas fluorurati",
+   "v": 0.040778954867,
+   "anno": "2025",
+   "fonte": "F2",
+   "perim": "Parte di questa voce dovuta a questo gas",
+   "u": "Gt CO₂eq",
+   "tipo": "Stimato: come nel 2018, ultimo dato per sottosettore",
+   "inp": [
+    "d:i18_11.1_F"
+   ],
+   "stima": 1
+  },
+  "x_fgas_F": {
+   "nome": "Gas refrigeranti e altri processi: gas fluorurati",
+   "v": 1.8679366893205032,
+   "anno": "2025",
+   "fonte": "F1",
+   "perim": "Parte di questa voce dovuta a questo gas",
+   "u": "Gt CO₂eq",
+   "tipo": "Stimato: totale mondiale dei gas fluorurati meno chimica e metalli",
+   "inp": [
+    "s:g_fg:2025",
+    "d:x_chi_F",
+    "d:x_met_F"
+   ],
+   "stima": 1
+  },
+  "x_chi_CH4": {
+   "nome": "Chimica, processo: metano",
+   "v": 0.01643106198480197,
+   "anno": "2025",
+   "fonte": "F7",
+   "perim": "Parte di questa voce dovuta a questo gas",
+   "u": "Gt CO₂eq",
+   "tipo": "Stimato: metano di tutti i processi industriali, attribuito alla chimica",
+   "inp": [
+    "d:eg_CH4_pro"
+   ],
+   "stima": 1
+  },
+  "x_chi_N2O": {
+   "nome": "Chimica, processo: N₂O",
+   "v": 0.27591547818756457,
+   "anno": "2025",
+   "fonte": "F7",
+   "perim": "Parte di questa voce dovuta a questo gas",
+   "u": "Gt CO₂eq",
+   "tipo": "Stimato: totale dei processi meno CO₂, metano e gas fluorurati, attribuito alla chimica (comprende piccoli usi medici)",
+   "inp": [
+    "s:fgas:2025",
+    "s:cem:2025",
+    "s:chi:2025",
+    "s:met:2025",
+    "d:eg_CO2_pro",
+    "d:x_chi_CH4",
+    "s:g_fg:2025"
+   ],
+   "stima": 1
+  },
+  "x_fgas_CO2": {
+   "nome": "Gas refrigeranti e altri processi: CO₂",
+   "v": 0.5794205725795769,
+   "anno": "2025",
+   "fonte": "F7",
+   "perim": "Parte di questa voce dovuta a questo gas",
+   "u": "Gt CO₂eq",
+   "tipo": "Stimato: totale della voce meno gli altri gas",
+   "inp": [
+    "s:fgas:2025",
+    "d:x_fgas_F"
+   ],
+   "stima": 1
+  },
+  "x_chi_CO2": {
+   "nome": "Chimica, processo: CO₂",
+   "v": 0.7256565366643364,
+   "anno": "2025",
+   "fonte": "F7",
+   "perim": "Parte di questa voce dovuta a questo gas",
+   "u": "Gt CO₂eq",
+   "tipo": "Stimato: totale della voce meno gli altri gas",
+   "inp": [
+    "s:chi:2025",
+    "d:x_chi_CH4",
+    "d:x_chi_N2O",
+    "d:x_chi_F"
+   ],
+   "stima": 1
+  },
+  "x_met_CO2": {
+   "nome": "Metalli, processo: CO₂",
+   "v": 0.440768298919936,
+   "anno": "2025",
+   "fonte": "F7",
+   "perim": "Parte di questa voce dovuta a questo gas",
+   "u": "Gt CO₂eq",
+   "tipo": "Stimato: totale della voce meno gli altri gas",
+   "inp": [
+    "s:met:2025",
+    "d:x_met_F"
+   ],
+   "stima": 1
+  },
+  "x_n2o_N2O": {
+   "nome": "N₂O indiretto e incendi fossili: N₂O",
+   "v": 0.19427001050367698,
+   "anno": "2025",
+   "fonte": "F7",
+   "perim": "Parte di questa voce dovuta a questo gas",
+   "u": "Gt CO₂eq",
+   "tipo": "Calcolato: N₂O che EDGAR conta in agricoltura e processi e UNEP tiene a parte",
+   "inp": [
+    "d:eg_N2O_agr",
+    "d:eg_N2O_pro",
+    "d:x_all_N2O",
+    "d:x_suo_N2O",
+    "d:x_chi_N2O"
+   ]
+  },
+  "x_n2o_CO2": {
+   "nome": "N₂O indiretto e incendi fossili: CO₂",
+   "v": 0.05092328192644502,
+   "anno": "2025",
+   "fonte": "F7",
+   "perim": "Parte di questa voce dovuta a questo gas",
+   "u": "Gt CO₂eq",
+   "tipo": "Calcolato: totale della voce meno gli altri gas",
+   "inp": [
+    "s:n2o:2025",
+    "d:x_n2o_N2O"
+   ]
+  },
+  "i18_6.2_CO2": {
+   "nome": "Oil and gas fugitive emissions, CO₂",
+   "v": 0.30592372676887,
+   "anno": "2018",
+   "fonte": "F2",
+   "dove": "Foglio «sectors_2018», cella H3",
+   "perim": "Serve solo a ripartire i gas dentro il settore",
+   "u": "Gt CO₂eq",
+   "tipo": "Pubblicato",
+   "estratto": "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/ipcc_ar6_gas_per_sottosettore_2018.csv#L3",
+   "url": "https://github.com/mcc-apsis/AR6-Emissions-trends-and-drivers/blob/e1bd56082ac033efffb675d467a9f2428523ad75/R/Analysis%20and%20figures%20for%20ESSD%20paper/Results/Data/ipcc_ar6_gas_data_2021-11-12.xlsx"
+  },
+  "i18_6.2_CH4": {
+   "nome": "Oil and gas fugitive emissions, metano",
+   "v": 2.27850619074905,
+   "anno": "2018",
+   "fonte": "F2",
+   "dove": "Foglio «sectors_2018», cella H30",
+   "perim": "Serve solo a ripartire i gas dentro il settore",
+   "u": "Gt CO₂eq",
+   "tipo": "Pubblicato",
+   "estratto": "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/ipcc_ar6_gas_per_sottosettore_2018.csv#L30",
+   "url": "https://github.com/mcc-apsis/AR6-Emissions-trends-and-drivers/blob/e1bd56082ac033efffb675d467a9f2428523ad75/R/Analysis%20and%20figures%20for%20ESSD%20paper/Results/Data/ipcc_ar6_gas_data_2021-11-12.xlsx"
+  },
+  "x_oil_CH4": {
+   "nome": "Petrolio e gas: metano",
+   "v": 1.8217919738031827,
+   "anno": "2025",
+   "fonte": "F7",
+   "perim": "Parte di questa voce dovuta a questo gas",
+   "u": "Gt CO₂eq",
+   "tipo": "Stimato: quota di metano nelle perdite di petrolio e gas, IPCC 2018, applicata al 2025",
+   "inp": [
+    "s:oil:2025",
+    "d:i18_6.2_CO2",
+    "d:i18_6.2_CH4"
+   ],
+   "stima": 1
+  },
+  "x_raf_N2O": {
+   "nome": "Raffinerie e altro: N₂O",
+   "v": 0.008730687305491334,
+   "anno": "2025",
+   "fonte": "F7",
+   "perim": "Parte di questa voce dovuta a questo gas",
+   "u": "Gt CO₂eq",
+   "tipo": "Stimato: N₂O di tutto il settore, attribuito alle raffinerie",
+   "inp": [
+    "d:eg_N2O_com"
+   ],
+   "stima": 1
+  },
+  "x_car_CH4": {
+   "nome": "Carbone: metano",
+   "v": 1.2082013921911336,
+   "anno": "2025",
+   "fonte": "F7",
+   "perim": "Parte di questa voce dovuta a questo gas",
+   "u": "Gt CO₂eq",
+   "tipo": "Stimato: metano mondiale UNEP meno quello di tutte le altre voci",
+   "inp": [
+    "s:g_ch4:2025",
+    "d:x_ele_CH4",
+    "d:x_comb_CH4",
+    "d:x_chi_CH4",
+    "d:x_str_CH4",
+    "d:x_nav_CH4",
+    "d:x_aer_CH4",
+    "d:x_all_CH4",
+    "d:x_suo_CH4",
+    "d:x_oil_CH4",
+    "d:x_edi_CH4",
+    "d:x_acq_CH4"
+   ],
+   "stima": 1
+  },
+  "x_oil_CO2": {
+   "nome": "Petrolio e gas: CO₂",
+   "v": 0.2446029737756672,
+   "anno": "2025",
+   "fonte": "F7",
+   "perim": "Parte di questa voce dovuta a questo gas",
+   "u": "Gt CO₂eq",
+   "tipo": "Stimato: totale della voce meno gli altri gas",
+   "inp": [
+    "s:oil:2025",
+    "d:x_oil_CH4"
+   ],
+   "stima": 1
+  },
+  "x_raf_CO2": {
+   "nome": "Raffinerie e altro: CO₂",
+   "v": 1.6737861035544788,
+   "anno": "2025",
+   "fonte": "F7",
+   "perim": "Parte di questa voce dovuta a questo gas",
+   "u": "Gt CO₂eq",
+   "tipo": "Stimato: totale della voce meno gli altri gas",
+   "inp": [
+    "s:raf:2025",
+    "d:x_raf_N2O"
+   ],
+   "stima": 1
+  },
+  "x_car_CO2": {
+   "nome": "Carbone: CO₂",
+   "v": 0.8683022308929265,
+   "anno": "2025",
+   "fonte": "F7",
+   "perim": "Parte di questa voce dovuta a questo gas",
+   "u": "Gt CO₂eq",
+   "tipo": "Stimato: totale della voce meno gli altri gas",
+   "inp": [
+    "s:car:2025",
+    "d:x_car_CH4"
+   ],
+   "stima": 1
   }
  }
 };

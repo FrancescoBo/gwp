@@ -1,8 +1,9 @@
 """Genera data/dati.js e data/estratti/*.csv dai file originali.
 
 Uso:
-  python scripts/costruisci_dati.py CARTELLA_REPO_UNEP CARTELLA_REPO_IPCC
+  python scripts/costruisci_dati.py CARTELLA_REPO_UNEP CARTELLA_REPO_IPCC FILE_EDGAR_XLSX
 
+FILE_EDGAR_XLSX e' EDGAR_2026_GHG_booklet_2026.xlsx, da https://edgar.jrc.ec.europa.eu/report_2026
 I due repository sono:
   https://github.com/lambwf/UNEP-Gap-Report-2026-Chapter-2
   https://github.com/mcc-apsis/AR6-Emissions-trends-and-drivers
@@ -13,7 +14,7 @@ from pathlib import Path
 import openpyxl
 from openpyxl.utils import get_column_letter as L
 
-UNEP, IPCC = Path(sys.argv[1]), Path(sys.argv[2])
+UNEP, IPCC, EDGAR = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
 QUI = Path(__file__).resolve().parent.parent
 EST = QUI / "data" / "estratti"
 REPO = "https://github.com/FrancescoBo/gwp/blob/main/data/estratti/"
@@ -24,6 +25,7 @@ GI = f"https://github.com/mcc-apsis/AR6-Emissions-trends-and-drivers/blob/{CI}/"
 F_GLOB = "results/UNEP-Gap-Report-2026-Chapter-2-Data-Global.xlsx"
 F_INC = "results/standard/UNEP-EGR-2026-appendix-uncertainties.xlsx"
 F_FAO = "sources/FAO_Emissions_Totals_E_All_Data_NOFLAG_2025_10_08.csv"
+F_IPCC18 = "R/Analysis and figures for ESSD paper/Results/Data/ipcc_ar6_gas_data_2021-11-12.xlsx"
 F_IPCC = "Results/Plot data/ipcc_ar6_figure_direct_indirect_emissions.xlsx"
 WEO = "https://iea.blob.core.windows.net/assets/9753df19-0a71-422a-b725-012c555763b3/WorldEnergyOutlook2025.pdf"
 GCB = "https://essd.copernicus.org/preprints/essd-2026-895/essd-2026-895.pdf"
@@ -64,6 +66,10 @@ FONTI = {
     "F6": dict(ente="Global Carbon Project", breve="GCB 2026", titolo="Global Carbon Budget 2026", base="Modelli bookkeeping dell'uso del suolo", gwp="Solo CO₂",
                letto="Testo del PDF (preprint ESSD), sezione 3.2.2, pp. 33–34", url=GCB + "#page=33", licenza="CC BY 4.0 (Copernicus)",
                altri=[["Sito del progetto", "https://globalcarbonbudget.org/"]]),
+    "F7": dict(ente="JRC, Commissione europea", breve="EDGAR 2026", titolo="GHG emissions of all world countries, 2026 Report: file dati EDGAR_2026_GHG", base="Emissioni mondiali per gas e per settore. È la stessa banca dati da cui parte UNEP",
+               gwp="GWP100, AR5; qui convertito in AR6", letto="File dati originale (xlsx), foglio «GHG_by_sector_and_country», letto dalla copia integrale nel repository datasets/ghg-emissions-by-country",
+               url="https://edgar.jrc.ec.europa.eu/report_2026", licenza="CC BY 4.0; la CO₂ IEA-EDGAR è CC BY-NC-ND 4.0",
+               altri=[["File dati (xlsx)", "https://edgar.jrc.ec.europa.eu/booklet/EDGAR_2026_GHG_booklet_2026.xlsx"], ["Copia su GitHub", "https://github.com/datasets/ghg-emissions-by-country/tree/38aeec60e70cf62d46b9cbf1d95047f53e85424d/archive/edgar"]]),
 }
 
 # ------------------------------------------------------------------ F1: serie
@@ -102,8 +108,8 @@ MICRO = [
     ("EDI", "alt", "Usi non specificati", "Energy | Buildings & other", "Other (Buildings)", "Combustione non attribuita ad altre voci.", "1.A.5"),
     ("RIF", "acq", "Acque reflue", "Waste", "Liquid waste", "Metano e N₂O da depurazione e scarichi.", "4.D"),
     ("RIF", "sol", "Rifiuti solidi", "Waste", "Solid waste", "Metano dalle discariche, compostaggio, incenerimento senza recupero di energia.", "4.A–C"),
-    ("RIF", "n2o", "N₂O indiretto e incendi fossili", "Waste", "Other (Indirect N2O and fossil fuel fires)", "N₂O dalla deposizione di azoto; incendi di carbone e petrolio.", "5.A–B"),
     ("RIF", "arf", "Altri rifiuti", "Waste", "Other waste", "Voce residuale.", "4.E"),
+    ("RIF", "n2o", "N₂O indiretto e incendi fossili", "Waste", "Other (Indirect N2O and fossil fuel fires)", "N₂O dalla deposizione di azoto; incendi di carbone e petrolio.", "5.A–B"),
 ]
 
 
@@ -140,9 +146,9 @@ SERIE["g_inv"] = dict(sg("CO2 LULUCF (national inventory)"), nome="LULUCF second
 D = {}
 
 
-def dato(i, nome, v, anno, fonte, dove, perim, u="Gt CO₂eq", tipo="Pubblicato", estratto=None, url=None, gruppo=None, desc=None):
+def dato(i, nome, v, anno, fonte, dove, perim, u="Gt CO₂eq", tipo="Pubblicato", estratto=None, url=None, gruppo=None, desc=None, inp=None, stima=None):
     assert i not in D, i
-    D[i] = {k: x for k, x in dict(nome=nome, v=v, anno=anno, fonte=fonte, dove=dove, perim=perim, u=u, tipo=tipo, estratto=estratto, url=url, gruppo=gruppo, desc=desc).items() if x is not None}
+    D[i] = {k: x for k, x in dict(nome=nome, v=v, anno=anno, fonte=fonte, dove=dove, perim=perim, u=u, tipo=tipo, estratto=estratto, url=url, gruppo=gruppo, desc=desc, inp=inp, stima=stima).items() if x is not None}
 
 
 # F3 IEA (Mt CO2, tabella A.4a, colonna 2024)
@@ -216,7 +222,100 @@ for i, n, c, ri, pg in [
     t = str(c).replace(".", ",").replace("-", "−")
     dato("gc_" + i, n, round(c * 3.664, 4), "media 2016–2025", "F6", f"Sezione 3.2.2, p. {pg}, righe {ri}: {t} GtC/anno", "Solo CO₂, modelli bookkeeping", u="Gt CO₂", tipo=f"Calcolato: {t} GtC × 3,664 (da carbonio a CO₂)", gruppo="flussi", url=GCB + f"#page={pg}")
 
-out = dict(aggiornato="27 dicembre 2026", anni=ANNI, fonti=FONTI, macro=[dict(id=a, nome=b, desc=c) for a, b, c in MACRO], micro=[m[1] for m in MICRO], gas=[x["id"] for x in GAS], gasDesc={x["id"]: x["desc"] for x in GAS}, serie=SERIE, dati=D)
+# ------------------------------------------------------------------ incrocio sottosettore x gas, 2025
+e = fogli(EDGAR)["GHG_by_sector_and_country"]
+ce = [str(x) for x in e[0]].index("2025")
+K = {"CH4": (27.9, 28), "N2O": (273, 265)}
+GN = {"CO2": "CO₂", "CH4": "metano", "N2O": "N₂O", "F": "gas fluorurati"}
+SET = {"ele": "Power Industry", "ind": "Industrial Combustion", "edi": "Buildings", "tra": "Transport", "agr": "Agriculture", "com": "Fuel Production", "pro": "Processes", "rif": "Waste"}
+SETN = {"ele": "Elettricità e calore", "ind": "Combustione in fabbrica", "edi": "Edifici", "tra": "Trasporti", "agr": "Agricoltura", "com": "Produzione di combustibili", "pro": "Processi industriali", "rif": "Rifiuti"}
+righe = [(n, x) for n, x in enumerate(e, 1) if len(x) > ce and x[2] == "GLOBAL TOTAL" and (x[0].endswith(("CH4", "N2O", "F-gases")) or (x[0] == "CO2" and x[1] in ("Agriculture", "Processes")))]
+scrivi_csv("edgar2026_mondo_per_settore_e_gas.csv", [["riga_nel_file_originale"] + list(e[0])] + [[n] + list(x) for n, x in righe])
+EG = {}
+for le, (n, x) in enumerate(righe, 2):
+    g = {"CH": "CH4", "N2": "N2O", "F-": "F", "CO": "CO2"}[x[0].replace("GWP_100_AR5_", "")[:2]]
+    k = next(a for a, b in SET.items() if b == x[1])
+    EG[g, k] = x[ce] / 1000
+    dato(f"eg_{g}_{k}", f"{SETN[k]}, {GN[g]}", x[ce] / 1000, "2025", "F7", f"Foglio «GHG_by_sector_and_country», cella {L(ce+1)}{n}, in Mt", "Mondo, compresi trasporti internazionali" + ("" if g == "CO2" else "; GWP100 AR5"),
+         estratto=REPO + f"edgar2026_mondo_per_settore_e_gas.csv#L{le}", url="https://edgar.jrc.ec.europa.eu/booklet/EDGAR_2026_GHG_booklet_2026.xlsx")
+A6 = lambda g, k: EG[g, k] * K[g][0] / K[g][1]
+CONV = {"CH4": "convertito da AR5 (28) ad AR6 (27,9)", "N2O": "convertito da AR5 (265) ad AR6 (273)"}
+
+p18 = fogli(IPCC / F_IPCC18)["sectors_2018"]
+scrivi_csv("ipcc_ar6_gas_per_sottosettore_2018.csv", p18)
+I18 = {}
+def ipcc18(sub, g):
+    i = f"i18_{sub}_{g}"
+    if i not in D:
+        n, x = next((n, x) for n, x in enumerate(p18, 1) if x[3] == sub and x[6] == {"F": "Fgas"}.get(g, g))
+        dato(i, f"{x[4].strip()}, {GN[g]}", x[7], "2018", "F2", f"Foglio «sectors_2018», cella H{n}", "Serve solo a ripartire i gas dentro il settore", estratto=REPO + f"ipcc_ar6_gas_per_sottosettore_2018.csv#L{n}", url=GI + F_IPCC18.replace(" ", "%20"))
+    return D[i]["v"], "d:" + i
+
+U = {k: x["v"][-1] for k, x in SERIE.items()}
+s25 = lambda k: f"s:{k}:2025"
+X = {}
+def x(b, g, v, tipo, inp, stima=False, fonte="F7"):
+    X[b, g] = v
+    dato(f"x_{b}_{g}", f"{BL[b][0]}: {GN[g]}", v, "2025", fonte, None, "Parte di questa voce dovuta a questo gas", tipo=("Stimato: " if stima else "Calcolato: ") + tipo, inp=inp, stima=1 if stima else None)
+BL = {}
+for m, i, n, *_ in MICRO:
+    BL[i] = (n, [i])
+BL["edi"] = ("Edifici, tutte le voci", ["edi", "alt"]); del BL["alt"]
+BL["acq"] = ("Acque reflue, rifiuti solidi e altri", ["acq", "sol", "arf"]); del BL["sol"], BL["arf"]
+def resto(b, stima=False):
+    gg = [g for g in ("CH4", "N2O", "F") if (b, g) in X]
+    v = sum(U[i] for i in BL[b][1]) - sum(X[b, g] for g in gg)
+    x(b, "CO2", v, "totale della voce meno gli altri gas" if gg else "la voce contiene solo CO₂", [s25(i) for i in BL[b][1]] + [f"d:x_{b}_{g}" for g in gg], stima, "F7" if gg else "F1")
+
+# settori che coincidono con una voce: nessuna stima
+for b, k in (("ele", "ele"), ("comb", "ind"), ("edi", "edi"), ("acq", "rif")):
+    for g in ("CH4", "N2O"):
+        x(b, g, A6(g, k), CONV[g], [f"d:eg_{g}_{k}"])
+    resto(b)
+resto("cem"); resto("lul")
+# trasporti: metano e N2O del settore ripartiti con le proporzioni IPCC 2018
+TR = {"str": [10.2], "nav": [10.3, 10.4, 10.7], "aer": [10.1, 10.6]}
+for g in ("CH4", "N2O"):
+    q = {b: [ipcc18(k, g) for k in ks] for b, ks in TR.items()}
+    den = sum(v for l in q.values() for v, _ in l)
+    for b, l in q.items():
+        x(b, g, A6(g, "tra") * sum(v for v, _ in l) / den, "totale dei trasporti ripartito con le proporzioni IPCC del 2018", [f"d:eg_{g}_tra"] + [i for w in q.values() for _, i in w], True)
+for b in TR: resto(b, True)
+# agricoltura
+n2, i1 = ipcc18(7.2, "N2O"); c2, i2 = ipcc18(7.2, "CH4"); c1, i3 = ipcc18(7.1, "CH4")
+x("all", "N2O", U["all"] * n2 / (n2 + c2 + c1), "quota di N₂O nell'allevamento, IPCC 2018, applicata al 2025", [s25("all"), i1, i2, i3], True)
+x("all", "CH4", U["all"] - X["all", "N2O"], "totale della voce meno N₂O", [s25("all"), "d:x_all_N2O"], True)
+x("suo", "CO2", EG["CO2", "agr"], "tutta la CO₂ agricola, da urea e calcitazione", ["d:eg_CO2_agr"])
+x("suo", "CH4", A6("CH4", "agr") - X["all", "CH4"], "metano agricolo (AR6) meno quello dell'allevamento", ["d:eg_CH4_agr", "d:x_all_CH4"], True)
+x("suo", "N2O", U["suo"] - X["suo", "CO2"] - X["suo", "CH4"], "totale della voce meno CO₂ e metano", [s25("suo"), "d:x_suo_CO2", "d:x_suo_CH4"], True)
+# processi industriali
+f1, j1 = ipcc18(11.2, "F"); f2_, j2 = ipcc18(11.1, "F")
+x("chi", "F", f1, "come nel 2018, ultimo dato per sottosettore", [j1], True, "F2")
+x("met", "F", f2_, "come nel 2018, ultimo dato per sottosettore", [j2], True, "F2")
+x("fgas", "F", U["g_fg"] - f1 - f2_, "totale mondiale dei gas fluorurati meno chimica e metalli", [s25("g_fg"), "d:x_chi_F", "d:x_met_F"], True, "F1")
+x("chi", "CH4", A6("CH4", "pro"), "metano di tutti i processi industriali, attribuito alla chimica", ["d:eg_CH4_pro"], True)
+PRO = ["fgas", "cem", "chi", "met"]
+x("chi", "N2O", sum(U[i] for i in PRO) - EG["CO2", "pro"] - X["chi", "CH4"] - U["g_fg"], "totale dei processi meno CO₂, metano e gas fluorurati, attribuito alla chimica (comprende piccoli usi medici)", [s25(i) for i in PRO] + ["d:eg_CO2_pro", "d:x_chi_CH4", s25("g_fg")], True)
+for b in ("fgas", "chi", "met"): resto(b, True)
+# N2O indiretto: cio' che EDGAR mette in agricoltura e processi e UNEP separa
+x("n2o", "N2O", A6("N2O", "agr") + A6("N2O", "pro") - X["all", "N2O"] - X["suo", "N2O"] - X["chi", "N2O"], "N₂O che EDGAR conta in agricoltura e processi e UNEP tiene a parte", ["d:eg_N2O_agr", "d:eg_N2O_pro", "d:x_all_N2O", "d:x_suo_N2O", "d:x_chi_N2O"])
+resto("n2o")
+# combustibili
+o1, k1 = ipcc18(6.2, "CO2"); o4, k4 = ipcc18(6.2, "CH4")
+x("oil", "CH4", U["oil"] * o4 / (o1 + o4), "quota di metano nelle perdite di petrolio e gas, IPCC 2018, applicata al 2025", [s25("oil"), k1, k4], True)
+x("raf", "N2O", A6("N2O", "com"), "N₂O di tutto il settore, attribuito alle raffinerie", ["d:eg_N2O_com"], True)
+alt = [b for b in BL if (b, "CH4") in X]
+x("car", "CH4", U["g_ch4"] - sum(X[b, "CH4"] for b in alt), "metano mondiale UNEP meno quello di tutte le altre voci", [s25("g_ch4")] + [f"d:x_{b}_CH4" for b in alt], True)
+for b in ("oil", "raf", "car"): resto(b, True)
+INCROCIO = [dict(id=b, nome=n, micro=mm, macro=SERIE[mm[0]]["macro"], gas=[g for g in ("CO2", "CH4", "N2O", "F") if X.get((b, g), 0) > 1e-9]) for b, (n, mm) in BL.items()]
+for g, u in (("CO2", U["g_co2"] + U["g_luc"]), ("CH4", U["g_ch4"]), ("N2O", U["g_n2o"]), ("F", U["g_fg"])):
+    t = sum(v for (b, h), v in X.items() if h == g)
+    assert abs(t - u) < 0.0006, (g, t, u)
+assert min(X.values()) > 0, X
+for b, (n, mm) in BL.items():
+    assert abs(sum(v for (c, h), v in X.items() if c == b) - sum(U[i] for i in mm)) < 1e-9, b
+
+out = dict(aggiornato="27 dicembre 2026", anni=ANNI, fonti=FONTI, macro=[dict(id=a, nome=b, desc=c) for a, b, c in MACRO], micro=[m[1] for m in MICRO], incrocio=INCROCIO, gas=[x["id"] for x in GAS], gasDesc={x["id"]: x["desc"] for x in GAS}, serie=SERIE, dati=D)
 # controlli: ci si ferma se qualcosa non quadra
 for j, a in enumerate(ANNI):
     s = sum(SERIE[m[1]]["v"][j] for m in MICRO)

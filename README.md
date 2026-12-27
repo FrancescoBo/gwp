@@ -20,12 +20,13 @@ Dashboard delle emissioni climalteranti di origine umana, per settore e sottoset
 - IEA, World Energy Outlook 2025, Annex A (CC BY 4.0)
 - FAO, FAOSTAT Emissions Totals (CC BY 4.0)
 - FAO, Pathways towards lower emissions, 2023 (CC BY-NC-SA 3.0 IGO)
+- JRC, EDGAR 2026: GHG emissions of all world countries, 2026 Report (CC BY 4.0; CO₂ IEA-EDGAR CC BY-NC-ND 4.0): https://edgar.jrc.ec.europa.eu/report_2026
 - Global Carbon Project, Global Carbon Budget 2026 (preprint ESSD)
 
 ## Aggiornamento
 
 UNEP pubblica i dati ogni anno in autunno, finora in un nuovo repository.
 
-1. Clonare i due repository indicati sopra (o la loro nuova edizione).
+1. Clonare i due repository indicati sopra (o la loro nuova edizione) e scaricare `EDGAR_2026_GHG_booklet_2026.xlsx` dal sito EDGAR.
 2. In `scripts/costruisci_dati.py` aggiornare nomi dei file, codici di versione, anno finale e valori letti da PDF.
-3. Eseguire `python scripts/costruisci_dati.py CARTELLA_UNEP CARTELLA_IPCC` (serve `openpyxl`).
+3. Eseguire `python scripts/costruisci_dati.py CARTELLA_UNEP CARTELLA_IPCC FILE_EDGAR_XLSX` (serve `openpyxl`).
