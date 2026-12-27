@@ -23,6 +23,13 @@ Dashboard delle emissioni climalteranti di origine umana, per settore e sottoset
 - JRC, EDGAR 2026: GHG emissions of all world countries, 2026 Report (CC BY 4.0; CO₂ IEA-EDGAR CC BY-NC-ND 4.0): https://edgar.jrc.ec.europa.eu/report_2026
 - Solazzo et al. 2021, incertezze di EDGAR (CC BY 4.0): https://doi.org/10.5194/acp-21-5655-2021
 - Global Carbon Project, Global Carbon Budget 2026 (preprint ESSD)
+- IGCC 2025, forzante radiativo effettivo (CC BY 4.0): https://github.com/ClimateIndicator/data
+- IPCC, AR6 WG1, tabella 7.SM.7, metriche di emissione: https://github.com/chrisroadmap/ar6
+- Per confronto: EEA, Jenkins et al. 2018, npj Climate and Atmospheric Science 2021, Lee et al. 2021 (link nella pagina)
+
+## Bilancio netto
+
+La scheda «Bilancio netto» converte in CO₂ equivalente aerosol, scie degli aerei e fuliggine sulla neve: forzante dell'anno diviso per l'AGWP della CO₂ a 100 o 20 anni. È una stima della pagina, non un dato pubblicato, e non entra nel totale delle altre schede.
 
 ## Incertezza
 
@@ -32,6 +39,6 @@ I valori ± seguono la convenzione IPCC usata da UNEP: una percentuale fissa per
 
 UNEP pubblica i dati ogni anno in autunno, finora in un nuovo repository.
 
-1. Clonare i due repository indicati sopra (o la loro nuova edizione) e scaricare `EDGAR_2026_GHG_booklet_2026.xlsx` dal sito EDGAR.
+1. Clonare i quattro repository GitHub indicati sopra (o la loro nuova edizione) e scaricare `EDGAR_2026_GHG_booklet_2026.xlsx` dal sito EDGAR.
 2. In `scripts/costruisci_dati.py` aggiornare nomi dei file, codici di versione, anno finale e valori letti da PDF.
-3. Eseguire `python scripts/costruisci_dati.py CARTELLA_UNEP CARTELLA_IPCC FILE_EDGAR_XLSX` (serve `openpyxl`).
+3. Eseguire `python scripts/costruisci_dati.py CARTELLA_UNEP CARTELLA_IPCC FILE_EDGAR_XLSX CARTELLA_IGCC CARTELLA_AR6` (serve `openpyxl`).

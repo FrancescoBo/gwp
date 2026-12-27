@@ -3,7 +3,7 @@
 const D = window.DATI, S = D.serie, F = D.fonti, ULT = D.anni[D.anni.length - 1], PRI = D.anni[0];
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
-const fmt = (v, d = 2) => new Intl.NumberFormat('it-IT', {minimumFractionDigits: d, maximumFractionDigits: d}).format(v).replace('-', '−');
+const fmt = (v, d = 2) => new Intl.NumberFormat('it-IT', {minimumFractionDigits: d, maximumFractionDigits: d}).format(v).replace('-', '−').replace(/^−(0(,0+)?)$/, '$1');
 const perc = (v, d = 1) => fmt(v * 100, d) + '%';
 const segno = (t, v) => (v > 0 ? '+' : '') + t;
 const col = n => { let s = ''; while (n) { const r = (n - 1) % 26; s = String.fromCharCode(65 + r) + s; n = (n - 1 - r) / 26; } return s; };
@@ -38,7 +38,27 @@ function get(id) {
     return {v: s.inc.v, nome: s.nome + ', incertezza', anno: '2025', u: 'Gt CO₂eq', fonte: 'F1', tipo: 'Pubblicato', dove: `File «appendix-uncertainties», foglio «data», cella ${s.inc.cella}`, estratto: s.inc.estratto, url: s.inc.url, perim: 'Intervallo intorno alla stima centrale'};
   }
   if (p[0] === 'u') return incert(id.slice(2));
+  if (p[0] === 'e') return erf(p[1], +p[2]);
+  if (p[0] === 'n') return netto(p[1], +p[2], +p[3]);
   return D.dati[p[1]];
+}
+/* ---------- bilancio netto: forzante annuo diviso AGWP della CO₂ ---------- */
+const INT90 = 'intervallo dal 5° al 95° percentile';
+function erf(k, a) {
+  const x = D.erf[k], j = a - PRI;
+  return {v: x.v[j], lo: x.lo[j], hi: x.hi[j], notaInt: INT90, nome: x.nome + ', forzante', anno: String(a), u: 'W/m²', fonte: 'F9', tipo: 'Pubblicato', perim: 'Forzante radiativo effettivo rispetto al 1750. ' + x.desc, dove: `File ERF_best_aggregates.csv, riga ${x.riga0 + j}, colonna «${x.colonna}»; estremi dai file p05 e p95`, url: x.url, estratto: x.estratto + '#L' + (x.riga0 + j)};
+}
+const memo = {};
+function netto(k, a, h) {
+  const id = `${k}:${a}:${h}`; if (memo[id]) return memo[id];
+  const base = {anno: String(a), u: 'Gt CO₂eq', fonte: 'F9', stima: 1, notaInt: INT90}, ag = `d:ag_${h}`;
+  if (D.erf[k]) { const e = erf(k, a), g = get(ag).v; return memo[id] = {...base, v: e.v / g, lo: e.lo / g, hi: e.hi / g, nome: `${D.erf[k].nome}, in CO₂eq a ${h} anni`, perim: D.erf[k].desc, tipo: 'Stimato: forzante dell\'anno diviso per l\'effetto accumulato di 1 Gt di CO₂', inp: [`e:${k}:${a}`, ag]}; }
+  if (k === 'ghg') {
+    const f = get(`d:gm_${h}`).v / get('d:gm_100').v, l = Object.keys(GPC).filter(g => g !== 'g_inv'), v = g => get(`s:${g}:${a}`).v * (g === 'g_ch4' ? f : 1), t = l.reduce((x, g) => x + v(g), 0), u = Math.hypot(...l.map(g => v(g) * get('d:pc_' + GPC[g]).v));
+    return memo[id] = {...base, v: t, lo: t - u, hi: t + u, stima: h === 100 ? undefined : 1, fonte: 'F1', nome: `Gas serra, in CO₂eq a ${h} anni`, perim: 'Tutti i gas serra della torta' + (h === 20 ? '. Cambia solo il metano: per i gas fluorurati, un insieme di molte sostanze, resta il valore a 100 anni' : ''), tipo: h === 100 ? 'Totale UNEP' : 'Calcolato: totale UNEP con il metano convertito col GWP a 20 anni', inp: h === 100 ? [`s:g_tot:${a}`] : [`s:g_tot:${a}`, `s:g_ch4:${a}`, 'd:gm_20', 'd:gm_100']};
+  }
+  const v = ['ghg', 'aer', 'sci', 'nev'].map(x => netto(x, a, h)), t = v.reduce((x, y) => x + y.v, 0);
+  return memo[id] = {...base, v: t, lo: t - Math.hypot(...v.map(x => x.v - x.lo)), hi: t + Math.hypot(...v.map(x => x.hi - x.v)), nome: `Bilancio netto, in CO₂eq a ${h} anni`, perim: 'Gas serra più aerosol, scie e fuliggine sulla neve', tipo: 'Stimato: somma delle voci; gli intervalli sono combinati in quadratura', inp: ['ghg', 'aer', 'sci', 'nev'].map(x => `n:${x}:${a}:${h}`)};
 }
 /* ---------- incertezza: percentuali IPCC per gas, sommate in quadratura tra gas ---------- */
 const GPC = {g_co2: 'CO2', g_luc: 'LUC', g_ch4: 'CH4', g_n2o: 'N2O', g_fg: 'F', g_inv: 'LUC'};
@@ -59,7 +79,7 @@ function incert(k) {
   return {...base, v: x.r * d.v, tipo: `Calcolato: ${pc} del valore. La percentuale viene dai gas della voce nel 2025${+p[2] === ULT ? '' : ', applicata anche a questo anno'}${bl[0].micro.length > 1 && p[0] === 's' ? `; è quella comune a «${bl[0].nome}»` : ''}`, inp: [k, ...x.inp]};
 }
 const calc = (id, nome, anno, u, f, inp, tipo, x = {}) => { extra[id] = {v: f(...inp.map(i => get(i).v)), nome, anno, u, inp, tipo: 'Calcolato: ' + tipo, fonte: get(inp[0]).fonte, ...x}; return id; };
-const minimo = (d, dec) => !d.pm && d.v > 0 && (d.u === '%' ? d.v < .0005 : (dec ?? 2) === 2 && d.v < .005);
+const minimo = (d, dec) => !d.pm && !d.u.startsWith('W') && d.v > 0 && (d.u === '%' ? d.v < .0005 : (dec ?? 2) === 2 && d.v < .005);
 const testo = (d, dec) => minimo(d, dec) ? (d.u === '%' ? '<0,1%' : '<0,01') : d.u === '%' ? (d.pm ? segno(perc(d.v, dec ?? 0), d.v) : perc(d.v, dec ?? 1)) : d.pm ? segno(fmt(d.v, dec ?? 2), d.v) : fmt(d.v, dec ?? 2);
 const url = d => d.url || F[d.fonte].url;
 const pm = k => { const v = get('u:' + k).v; return `<span class="pm">${num('u:' + k, v < .95 ? 2 : 1, '±')}</span>`; };
@@ -72,12 +92,12 @@ const sch = $('#scheda');
 function apri(id) {
   const d = get(id), f = F[d.fonte], fonti = [...new Set((function giu(x) { return x.inp ? x.inp.flatMap(i => giu(get(i))) : [x.fonte]; })(d))];
   sch.innerHTML = `<h2 id="sch-t">${esc(d.nome)}</h2>
-  <div class="grande">${d.stima ? '≈ ' : ''}${d.piu ? '±' : ''}${testo(d, d.u === '%' ? 1 : 3)}${d.u === '%' ? '' : ` <small>${esc(d.u)}</small>`}</div>
+  <div class="grande">${d.stima ? '≈ ' : ''}${d.piu ? '±' : ''}${testo(d, d.u === '%' ? 1 : d.u.startsWith('ppm') || d.u.includes('fe') ? 0 : d.u.startsWith('W/m² anno') ? 4 : 3)}${d.u === '%' ? '' : ` <small>${esc(d.u)}</small>`}</div>
   <dl><dt>Anno</dt><dd>${esc(d.anno)}</dd><dt>Tipo</dt><dd>${esc(d.tipo)}</dd>
   ${d.perim ? `<dt>Cosa misura</dt><dd>${esc(d.perim)}</dd>` : ''}${d.ipcc ? `<dt>Codici IPCC</dt><dd>${esc(d.ipcc)}</dd>` : ''}
   <dt>Fonte</dt><dd>${fonti.map(k => esc(F[k].ente + ', ' + F[k].titolo)).join('<br>')}</dd>
-  ${d.lo != null ? `<dt>Intervallo</dt><dd>da ${fmt(d.lo)} a ${fmt(d.hi)}, tra i modelli della fonte</dd>` : ''}${d.dove ? `<dt>Dove</dt><dd>${esc(d.dove)}</dd>` : ''}<dt>Metrica</dt><dd>${fonti.map(k => esc(F[k].gwp)).join('; ')}</dd></dl>
-  ${d.inp ? `<h3>Da questi dati</h3><ul class="compon">${d.inp.map(i => `<li><span>${esc(get(i).nome)}, ${esc(get(i).anno)}</span><span>${num(i, 3)}</span></li>`).join('')}</ul><br>` : ''}
+  ${d.lo != null ? `<dt>Intervallo</dt><dd>da ${fmt(d.lo, d.u.startsWith('Gt CO₂eq') || d.u === 'W/m²' ? 2 : 1)} a ${fmt(d.hi, d.u.startsWith('Gt CO₂eq') || d.u === 'W/m²' ? 2 : 1)}, ${d.notaInt || (d.fonte === 'F6' ? 'tra i modelli della fonte' : 'secondo la fonte')}</dd>` : ''}${d.dove ? `<dt>Dove</dt><dd>${esc(d.dove)}</dd>` : ''}<dt>Metrica</dt><dd>${fonti.map(k => esc(F[k].gwp)).join('; ')}</dd></dl>
+  ${d.inp ? `<h3>Da questi dati</h3><ul class="compon">${d.inp.map(i => `<li><span>${esc(get(i).nome)}, ${esc(get(i).anno)}</span><span>${num(i, get(i).u.startsWith('W/m² anno') ? 4 : 3)}</span></li>`).join('')}</ul><br>` : ''}
   <div class="azioni">${d.inp ? fonti.map(k => `<a class="bott p" href="${esc(F[k].url)}" target="_blank" rel="noopener">Apri ${esc(F[k].breve)} ↗</a>`).join('') : `<a class="bott p" href="${esc(url(d))}" target="_blank" rel="noopener">Apri la fonte originale ↗</a>`}
   ${d.estratto ? `<a class="bott" href="${esc(d.estratto)}" target="_blank" rel="noopener">Vedi la riga ↗</a>` : ''}<button class="bott" type="button" data-chiudi>Chiudi</button></div>`;
   if (!sch.open) sch.showModal();
@@ -343,7 +363,7 @@ function fonti() {
     ['Agricoltura, 2023', 'c:agr23', 'd:fa_ipc', 'Coincidono, pur con GWP diversi'], ['Rifiuti, 2023', 'c:rif23', 'd:fa_was', 'UNEP comprende qui anche N₂O indiretto e incendi fossili'], ['LULUCF, media 2016–2025', 'c:lum', 'c:flu', 'Coincidono entro gli arrotondamenti'],
     ['Edifici, 2024', 's:edi:2024', 'd:iea_edi', 'Perimetro diverso: UNEP comprende combustibili agricoli e altri gas'], ['Cemento, 2024', 's:cem:2024', 'd:iea_cem', 'Perimetro diverso: UNEP solo processo, IEA anche combustibile'], ['Riso, 2019 e 2023', 'd:ip_riso', 'd:fa_ris', 'Divergono davvero: conviene leggerlo come intervallo']];
   $('#p-fonti').innerHTML = `
-  <div class="blocco"><h2>Fonti</h2><p>Otto fonti. Settori, sottosettori e trend usano solo la prima; la divisione per gas aggiunge EDGAR; le altre servono per i tagli che queste non offrono.</p>
+  <div class="blocco"><h2>Fonti</h2><p>Quattordici fonti. Settori, sottosettori e trend usano solo la prima; la divisione per gas aggiunge EDGAR; le altre servono per i tagli che queste non offrono.</p>
   ${Object.values(F).map(f => `<div class="fonte"><h3>${esc(f.ente)}: ${esc(f.titolo)}</h3><dl><dt>Base dati</dt><dd>${esc(f.base)}</dd><dt>Metrica</dt><dd>${esc(f.gwp)}</dd><dt>Come è letta</dt><dd>${esc(f.letto)}</dd><dt>Licenza</dt><dd>${esc(f.licenza)}</dd></dl><div class="azioni"><a class="bott p" href="${esc(f.url)}" target="_blank" rel="noopener">Apri la fonte ↗</a>${f.altri.map(a => `<a href="${esc(a[1])}" target="_blank" rel="noopener">${esc(a[0])} ↗</a>`).join('')}</div></div>`).join('')}</div>
   <div class="blocco"><h2>Le fonti concordano?</h2><p class="nota">La stessa voce letta da due fonti. Gt CO₂eq, o CO₂ per la IEA.</p><div class="scorri"><table><thead><tr><th>Voce</th><th class="r">Prima fonte</th><th></th><th class="r">Seconda fonte</th><th></th><th>Lettura</th></tr></thead><tbody>${C.map(c => `<tr><td>${c[0]}</td><td class="r">${num(c[1])}</td><td>${chip(c[1])}</td><td class="r">${num(c[2])}</td><td>${chip(c[2])}</td><td class="d">${c[3]}</td></tr>`).join('')}</tbody></table></div></div>
   <div class="blocco" id="incertezza"><h2>Come è calcolata l'incertezza</h2>
@@ -364,13 +384,75 @@ function fonti() {
   <p><b>Gas per sottosettore.</b> EDGAR pubblica i gas per otto settori, UNEP i totali per sottosettore. Dove le due voci coincidono (elettricità, combustione in fabbrica, edifici, rifiuti) la divisione è un semplice calcolo. Dentro trasporti, agricoltura, combustibili e processi industriali è una stima, segnata con ≈: usa le proporzioni IPCC del 2018 e rispetta sempre i totali 2025 di UNEP, sia per voce sia per gas. Le acque reflue e i rifiuti restano insieme, perché nessuna fonte usata qui li separa per gas.</p>
   <p><b>Un punto aperto.</b> Per la produzione di combustibili EDGAR riporta più metano di quanto ne risulti a UNEP. La pagina segue il totale UNEP.</p>
   <p><b>Numeri calcolati.</b> Somme, quote e variazioni sono calcolate dalla pagina. La scheda di ogni numero lo dice ed elenca i dati di partenza.</p>
-  <p><b>Cosa non c'è.</b> Aerosol, ozono, scie degli aerei e cambiamenti dell'albedo influenzano il clima ma non sono emissioni di gas serra. I CFC regolati dal Protocollo di Montreal sono di norma esclusi da questi totali.</p>
+  <p><b>Cosa non c'è.</b> Aerosol, ozono, scie degli aerei e cambiamenti dell'albedo influenzano il clima ma non sono emissioni di gas serra. Una stima che include gli aerosol è in <a href="#netto">Bilancio netto</a>. I CFC regolati dal Protocollo di Montreal sono di norma esclusi da questi totali.</p>
   <p><b>Letture da PDF.</b> I valori IEA, FAO GLEAM e Global Carbon Budget vengono dal testo dei rapporti, non da file dati. Il Global Carbon Budget 2026 è citato nella versione preprint.</p>
   <p><b>Copie dei dati.</b> Il pulsante «Vedi la riga» apre una copia fedele della riga originale, conservata nel <a href="https://github.com/FrancescoBo/gwp/tree/main/data/estratti" target="_blank" rel="noopener">repository ↗</a>, così si legge senza scaricare il file.</p></div>`;
 }
 
+/* ================= NETTO ================= */
+function nettoTab() {
+  const Y = ULT, tra = (id, dec = 0) => { const d = get(id); return `da ${fmt(d.lo, dec)} a ${fmt(d.hi, dec)}`; };
+  const med = (a, b) => `media ${a}–${b}`;
+  const m1 = D.erf.aer.v.slice(2001 - PRI, 2006 - PRI).reduce((a, b) => a + b) / 5, m2 = D.erf.aer.v.slice(2021 - PRI, 2026 - PRI).reduce((a, b) => a + b) / 5;
+  extra['c:am1'] = {v: m1, nome: 'Aerosol, forzante medio', anno: '2001–2005', u: 'W/m²', fonte: 'F9', tipo: 'Calcolato: media di cinque anni', inp: [2001, 2002, 2003, 2004, 2005].map(a => `e:aer:${a}`)};
+  extra['c:am2'] = {v: m2, nome: 'Aerosol, forzante medio', anno: '2021–2025', u: 'W/m²', fonte: 'F9', tipo: 'Calcolato: media di cinque anni', inp: [2021, 2022, 2023, 2024, 2025].map(a => `e:aer:${a}`)};
+  extra['c:ritmo'] = {v: (m2 - m1) / 20 * 100 / get('d:ag_100').v, stima: 1, nome: 'Aerosol, effetto della riduzione', anno: 'dal 2001–2005 al 2021–2025', u: 'Gt CO₂eq/anno', fonte: 'F9', perim: 'Ordine di grandezza. Conta solo quanto il raffreddamento cambia, non quanto vale', tipo: 'Stimato: variazione annua del forzante × 100 anni ÷ AGWP100 della CO₂ (termine di variazione del metodo GWP*)', inp: ['c:am2', 'c:am1', 'd:ag_100']};
+  extra['c:crg'] = {v: netto('ghg', Y, 100).v / netto('ghg', PRI, 100).v - 1, nome: 'Gas serra, variazione', anno: `${PRI}–${Y}`, u: '%', fonte: 'F1', tipo: 'Calcolato: prima voce divisa per la seconda, meno 1', inp: [`n:ghg:${Y}:100`, `n:ghg:${PRI}:100`]};
+  extra['c:crn'] = {v: netto('net', Y, 100).v / netto('net', PRI, 100).v - 1, stima: 1, nome: 'Bilancio netto, variazione', anno: `${PRI}–${Y}`, u: '%', fonte: 'F9', tipo: 'Stimato: prima voce divisa per la seconda, meno 1', inp: [`n:net:${Y}:100`, `n:net:${PRI}:100`]};
+  extra['c:ver'] = {v: D.erf.sci.v[2018 - PRI] / get('d:ag_100').v, stima: 1, nome: 'Scie degli aerei con il metodo di questa pagina', anno: '2018', u: 'Gt CO₂eq', fonte: 'F9', tipo: 'Stimato: forzante diviso AGWP100', inp: ['e:sci:2018', 'd:ag_100']};
+  const sost = ['so2', 'nox', 'oc', 'nh3', 'bc'];
+  sost.forEach(k => { const d = get('d:sp_' + k), g = get('d:ag_100').v; extra['c:sp_' + k] = {v: d.v / g, lo: d.lo / g, hi: d.hi / g, notaInt: INT90, stima: 1, nome: d.nome.replace(', forzante', ''), anno: '2025', u: 'Gt CO₂eq', fonte: 'F9', perim: d.perim, tipo: 'Stimato: forzante diviso AGWP100 della CO₂', inp: ['d:sp_' + k, 'd:ag_100']}; });
+  $('#p-netto').innerHTML = `
+  <div class="blocco"><h2>E se contassimo anche ciò che raffredda?</h2>
+    <p>Gli aerosol, soprattutto i solfati prodotti bruciando combustibili con zolfo, riflettono la luce del sole. Qui il loro effetto è tradotto in CO₂ equivalente negativa e sottratto ai gas serra.</p>
+    <div class="scelte" id="oriz" role="group" aria-label="Orizzonte temporale"><button type="button" data-h="100" aria-pressed="true">A 100 anni</button><button type="button" data-h="20" aria-pressed="false">A 20 anni</button></div>
+    <div id="netval"></div></div>
+  <div class="avviso"><p><b>È una stima di questa pagina, non un dato pubblicato.</b> I dati di partenza sono pubblicati e la formula è standard, ma i bilanci ufficiali delle emissioni non sommano gli aerosol: durano pochi giorni, agiscono in modo diverso da regione a regione e hanno un'incertezza enorme.</p></div>
+  <div class="blocco"><h2>Dal ${PRI} a oggi</h2><p id="nettxt">I gas serra sono cresciuti del ${num('c:crg')}, il bilancio netto a 100 anni di circa il ${num('c:crn')}: oltre alle emissioni in aumento, si è ridotto il raffreddamento.</p>
+    <div class="graf scorri" id="netgraf"></div><div class="anno"><label for="nan">Anno</label><input id="nan" type="range" min="${PRI}" max="${Y}" value="${Y}"><output id="nano" for="nan">${Y}</output></div><div class="valanno" id="netanno"></div></div>
+  <div class="blocco"><h2>Attenzione: meno aerosol vuol dire più riscaldamento</h2>
+    <p>Il segno meno può trarre in inganno. La CO₂ si accumula per secoli, gli aerosol spariscono in pochi giorni: conta quindi se aumentano o diminuiscono. Dall'inizio degli anni 2000 il loro forzante medio è passato da ${num('c:am1')} a ${num('c:am2')} W/m². ${chip('c:am1')}</p>
+    <p>Con i metodi che guardano alla variazione, questa riduzione equivale a un'emissione <b>positiva</b>, dell'ordine di ${num('c:ritmo', 0, '+')} Gt all'anno. È il motivo per cui ripulire l'aria, necessario per la salute, fa emergere un riscaldamento che prima era nascosto.</p></div>
+  <div class="blocco"><h2>Chi raffredda e chi scalda</h2><p>Stima a 100 anni per sostanza emessa, Gt CO₂eq nel 2025, effetti indiretti compresi. Non si somma al bilancio sopra: gli NOx, per esempio, qui agiscono soprattutto riducendo il metano.</p>${barre(sost.sort((a, b) => get('c:sp_' + a).v - get('c:sp_' + b).v).map(k => ({id: 'c:sp_' + k})), {max: 3, min: get('c:sp_so2').v, colore: (r, v) => v < 0 ? 'var(--meno)' : 'var(--piu)', dec: 1})}</div>
+  <div class="blocco"><h2>Chi l'ha già fatto</h2><div class="scorri"><table><thead><tr><th>Approccio</th><th class="r">Risultato</th><th>Come leggerlo</th><th>Fonte</th></tr></thead><tbody>
+    <tr><td>Concentrazione netta</td><td class="r">${num('d:ee_net', 0)} ppm CO₂eq</td><td>Tutto ciò che è in atmosfera nel 2024, aerosol compresi. È uno stock, non un'emissione annua</td><td>${chip('d:ee_net')}</td></tr>
+    <tr><td>Emissioni «forcing-equivalent»</td><td class="r">${num('d:je_fe', 0)} Gt/anno</td><td>Tutti i forzanti insieme, al 2015. Qui gli aerosol pesano per quanto cambiano da un anno all\'altro, non per quanto raffreddano: il risultato non è quindi confrontabile con il netto sopra</td><td>${chip('d:je_fe')}</td></tr>
+    <tr><td>Aerosol negli scenari a 1,5 °C</td><td class="r">+${num('d:np_aer', 0)} Gt</td><td>Quanto «costa» ridurli dal 2020 al picco di riscaldamento</td><td>${chip('d:np_aer')}</td></tr></tbody></table></div></div>
+  <div class="blocco"><h2>Come è calcolato</h2>
+    <p>Una sostanza che resta in aria pochi giorni agisce solo mentre viene emessa. Il suo forzante di un anno si può quindi attribuire alle emissioni di quell'anno e confrontare con l'effetto che 1 Gt di CO₂ accumula in 100 anni (${num('d:ag_100', 4)} W/m² anno) o in 20 (${num('d:ag_20', 4)}). ${chip('d:ag_100')}</p>
+    <p><b>Verifica.</b> Con questo metodo le scie degli aerei nel 2018 valgono ${num('c:ver')} Gt; il valore pubblicato è ${num('d:le_sci')}. ${chip('d:le_sci')}</p>
+    <p><b>Cosa resta fuori.</b> L'albedo dei suoli, perché dipende dalle trasformazioni accumulate nei secoli e non dalle emissioni di un anno. L'ozono, perché la parte dovuta al metano è già nel suo GWP e il resto non si separa bene. I CFC e gli HCFC, regolati dal Protocollo di Montréal, che mancano anche nel totale UNEP dei gas serra.</p>
+    <p><b>Intervalli.</b> Dal 5° al 95° percentile. Non comprendono l'incertezza del fattore di conversione della CO₂, che li allargherebbe di circa 1 Gt.</p></div>`;
+  let h = 100, a = Y;
+  const val = () => {
+    const v = ['ghg', 'aer', 'sci', 'nev'].map(k => ({k, d: netto(k, Y, h)})), nt = netto('net', Y, h), mx = v[0].d.v; let c = 0;
+    const righe = v.map(({k, d}) => { const da = c; c += d.v; return {id: `n:${k}:${Y}:${h}`, nome: k === 'ghg' ? 'Gas serra' : D.erf[k].nome, x0: Math.min(da, c), x1: Math.max(da, c), col: k === 'ghg' ? 'var(--ink2)' : d.v < 0 ? 'var(--meno)' : 'var(--piu)'}; });
+    righe.push({id: `n:net:${Y}:${h}`, nome: '<b>Bilancio netto</b>', x0: 0, x1: nt.v, col: 'var(--ink)'});
+    $('#netval').innerHTML = `<div class="eroe">${num(`n:net:${Y}:${h}`, 0)}<span class="u">Gt di CO₂ equivalente netta nel ${Y}, ${tra(`n:net:${Y}:${h}`)}</span></div>
+    <p class="nota">Solo gas serra: ${num(`n:ghg:${Y}:${h}`, 1)} Gt.${h === 20 ? ' A 20 anni il metano pesa quasi il triplo, ma gli aerosol pesano quasi quattro volte tanto.' : ''}</p>
+    <div class="barre conint">${righe.map(r => `<div class="barra"><div>${r.nome}</div><div class="t"><i style="left:${Math.max(0, r.x0 / mx * 100)}%;width:${(r.x1 - Math.max(0, r.x0)) / mx * 100}%;background:${r.col};border-radius:3px"></i></div><div class="val">${num(r.id, 1)}<br><span class="nota">${tra(r.id, 1)}</span></div>${chip(r.id.startsWith('n:ghg') ? `s:g_tot:${Y}` : `e:aer:${Y}`)}</div>`).join('')}</div>`;
+  };
+  const graf = () => {
+    const W = 1080, H = 380, l = 44, r = 130, A = D.anni, G = A.map(y => netto('ghg', y, h)), N = A.map(y => netto('net', y, h)), hi = Math.max(...G.map(x => x.hi)), lo = Math.min(0, ...N.map(x => x.lo)), st = hi - lo > 90 ? 40 : 20, t1 = Math.ceil(hi / st) * st, t0 = Math.floor(lo / st) * st;
+    const X = y => +(l + (y - PRI) / (Y - PRI) * (W - l - r)).toFixed(1), Yy = v => +(12 + (t1 - v) / (t1 - t0) * (H - 40)).toFixed(1), tick = []; for (let g = t0; g <= t1; g += st) tick.push(g);
+    const lin = q => 'M' + A.map((y, i) => X(y) + ',' + Yy(q[i].v)).join('L'), fas = q => 'M' + A.map((y, i) => X(y) + ',' + Yy(q[i].hi)).join('L') + 'L' + [...A].reverse().map(y => X(y) + ',' + Yy(q[y - PRI].lo)).join('L') + 'Z';
+    const box = $('#netgraf');
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gas serra e bilancio netto a ${h} anni, ${PRI}–${Y}. Gas serra da ${fmt(G[0].v, 0)} a ${fmt(G[35].v, 0)}, netto da ${fmt(N[0].v, 0)} a ${fmt(N[35].v, 0)} Gt CO₂eq.">${tick.map(g => `<line x1="${l}" x2="${W - r}" y1="${Yy(g)}" y2="${Yy(g)}" stroke="var(--riga${g ? '' : '2'})"/><text x="${l - 8}" y="${Yy(g) + 4}" text-anchor="end">${fmt(g, 0)}</text>`).join('')}
+    <path d="${fas(N)}" style="fill:var(--meno);opacity:.18"/><path d="${lin(G)}" style="fill:none;stroke:var(--ink2);stroke-width:2.5"/><path d="${lin(N)}" style="fill:none;stroke:var(--meno);stroke-width:2.5"/>
+    <text class="e" x="${X(Y) + 10}" y="${Yy(G[35].v) + 4}">Gas serra</text><text class="e" x="${X(Y) + 10}" y="${Yy(N[35].v) + 4}">Netto</text>${[1990, 1995, 2000, 2005, 2010, 2015, 2020, 2025].map(y => `<text x="${X(y)}" y="${H - 6}" text-anchor="middle">${y}</text>`).join('')}<line class="cur" x1="${X(a)}" x2="${X(a)}" y1="12" y2="${H - 28}" style="stroke:var(--ink);stroke-dasharray:3 3"/></svg>`;
+    const s = $('svg', box), an = e => { const q = s.getBoundingClientRect(); return Math.max(PRI, Math.min(Y, Math.round(PRI + ((e.clientX - q.left) / q.width * W - l) / (W - l - r) * (Y - PRI)))); };
+    s.addEventListener('pointermove', e => { const y = an(e), g = netto('ghg', y, h), n = netto('net', y, h); mostra(e, `<b>${y}</b><br>Gas serra <b>${fmt(g.v, 1)}</b><br>Netto <b>≈${fmt(n.v, 1)}</b>, da ${fmt(n.lo, 0)} a ${fmt(n.hi, 0)}`); }); s.addEventListener('pointerleave', via); s.addEventListener('click', e => { a = an(e); anno(); });
+    anno = () => { $('.cur', s).setAttribute('x1', X(a)); $('.cur', s).setAttribute('x2', X(a)); $('#nan').value = a; $('#nano').textContent = a; $('#netanno').innerHTML = [['ghg', 'Gas serra'], ['aer', 'Aerosol'], ['sci', 'Scie degli aerei'], ['nev', 'Fuliggine su neve'], ['net', '<b>Netto</b>']].map(([k, n]) => `<div><span>${n}</span><span>${num(`n:${k}:${a}:${h}`, 1)}</span></div>`).join('') + `<div><span>Intervallo del netto</span><span>${tra(`n:net:${a}:${h}`)}</span></div>`; };
+    anno(); box.scrollLeft = box.scrollWidth;
+  };
+  let anno = () => {};
+  $$('#oriz button').forEach(b => b.addEventListener('click', () => { h = +b.dataset.h; $$('#oriz button').forEach(x => x.setAttribute('aria-pressed', x === b)); val(); graf(); }));
+  $('#nan').addEventListener('input', e => { a = +e.target.value; anno(); });
+  val(); graf();
+}
+
 /* ---------- schede ---------- */
-const fatte = {}, crea = {oggi, trend, cibo, fonti};
+const fatte = {}, crea = {oggi, trend, cibo, netto: nettoTab, fonti};
 function rotta() {
   const k = crea[location.hash.slice(1)] ? location.hash.slice(1) : 'oggi';
   if (!fatte[k]) { crea[k](); fatte[k] = 1; }
