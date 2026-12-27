@@ -42,17 +42,17 @@ function get(id) {
   if (p[0] === 'n') return netto(p[1], +p[2], +p[3]);
   return D.dati[p[1]];
 }
-/* ---------- bilancio netto: forzante annuo diviso AGWP della CO₂ ---------- */
+/* ---------- bilancio netto: forzante annua divisa AGWP della CO₂ ---------- */
 const INT90 = 'intervallo dal 5° al 95° percentile';
 function erf(k, a) {
   const x = D.erf[k], j = a - PRI;
-  return {v: x.v[j], lo: x.lo[j], hi: x.hi[j], notaInt: INT90, nome: x.nome + ', forzante', anno: String(a), u: 'W/m²', fonte: 'F9', tipo: 'Pubblicato', perim: 'Forzante radiativo effettivo rispetto al 1750. ' + x.desc, dove: `File ERF_best_aggregates.csv, riga ${x.riga0 + j}, colonna «${x.colonna}»; estremi dai file p05 e p95`, url: x.url, estratto: x.estratto + '#L' + (x.riga0 + j)};
+  return {v: x.v[j], lo: x.lo[j], hi: x.hi[j], notaInt: INT90, nome: x.nome + ', forzante', anno: String(a), u: 'W/m²', fonte: 'F9', tipo: 'Pubblicato', perim: 'Forzante radiativa effettiva rispetto al 1750. ' + x.desc, dove: `File ERF_best_aggregates.csv, riga ${x.riga0 + j}, colonna «${x.colonna}»; estremi dai file p05 e p95`, url: x.url, estratto: x.estratto + '#L' + (x.riga0 + j)};
 }
 const memo = {};
 function netto(k, a, h) {
   const id = `${k}:${a}:${h}`; if (memo[id]) return memo[id];
   const base = {anno: String(a), u: 'Gt CO₂eq', fonte: 'F9', stima: 1, notaInt: INT90}, ag = `d:ag_${h}`;
-  if (D.erf[k]) { const e = erf(k, a), g = get(ag).v; return memo[id] = {...base, v: e.v / g, lo: e.lo / g, hi: e.hi / g, nome: `${D.erf[k].nome}, in CO₂eq a ${h} anni`, perim: D.erf[k].desc, tipo: 'Stimato: forzante dell\'anno diviso per l\'effetto accumulato di 1 Gt di CO₂', inp: [`e:${k}:${a}`, ag]}; }
+  if (D.erf[k]) { const e = erf(k, a), g = get(ag).v; return memo[id] = {...base, v: e.v / g, lo: e.lo / g, hi: e.hi / g, nome: `${D.erf[k].nome}, in CO₂eq a ${h} anni`, perim: D.erf[k].desc, tipo: 'Stimato: forzante dell\'anno divisa per l\'effetto accumulato di 1 Gt di CO₂', inp: [`e:${k}:${a}`, ag]}; }
   if (k === 'ghg') {
     const f = get(`d:gm_${h}`).v / get('d:gm_100').v, l = Object.keys(GPC).filter(g => g !== 'g_inv'), v = g => get(`s:${g}:${a}`).v * (g === 'g_ch4' ? f : 1), t = l.reduce((x, g) => x + v(g), 0), u = Math.hypot(...l.map(g => v(g) * get('d:pc_' + GPC[g]).v));
     return memo[id] = {...base, v: t, lo: t - u, hi: t + u, stima: h === 100 ? undefined : 1, fonte: 'F1', nome: `Gas serra, in CO₂eq a ${h} anni`, perim: 'Tutti i gas serra della torta' + (h === 20 ? '. Cambia solo il metano: per i gas fluorurati, un insieme di molte sostanze, resta il valore a 100 anni' : ''), tipo: h === 100 ? 'Totale UNEP' : 'Calcolato: totale UNEP con il metano convertito col GWP a 20 anni', inp: h === 100 ? [`s:g_tot:${a}`] : [`s:g_tot:${a}`, `s:g_ch4:${a}`, 'd:gm_20', 'd:gm_100']};
@@ -394,16 +394,24 @@ function nettoTab() {
   const Y = ULT, tra = (id, dec = 0) => { const d = get(id); return `da ${fmt(d.lo, dec)} a ${fmt(d.hi, dec)}`; };
   const med = (a, b) => `media ${a}–${b}`;
   const m1 = D.erf.aer.v.slice(2001 - PRI, 2006 - PRI).reduce((a, b) => a + b) / 5, m2 = D.erf.aer.v.slice(2021 - PRI, 2026 - PRI).reduce((a, b) => a + b) / 5;
-  extra['c:am1'] = {v: m1, nome: 'Aerosol, forzante medio', anno: '2001–2005', u: 'W/m²', fonte: 'F9', tipo: 'Calcolato: media di cinque anni', inp: [2001, 2002, 2003, 2004, 2005].map(a => `e:aer:${a}`)};
-  extra['c:am2'] = {v: m2, nome: 'Aerosol, forzante medio', anno: '2021–2025', u: 'W/m²', fonte: 'F9', tipo: 'Calcolato: media di cinque anni', inp: [2021, 2022, 2023, 2024, 2025].map(a => `e:aer:${a}`)};
-  extra['c:ritmo'] = {v: (m2 - m1) / 20 * 100 / get('d:ag_100').v, stima: 1, nome: 'Aerosol, effetto della riduzione', anno: 'dal 2001–2005 al 2021–2025', u: 'Gt CO₂eq/anno', fonte: 'F9', perim: 'Ordine di grandezza. Conta solo quanto il raffreddamento cambia, non quanto vale', tipo: 'Stimato: variazione annua del forzante × 100 anni ÷ AGWP100 della CO₂ (termine di variazione del metodo GWP*)', inp: ['c:am2', 'c:am1', 'd:ag_100']};
+  extra['c:am1'] = {v: m1, nome: 'Aerosol, forzante media', anno: '2001–2005', u: 'W/m²', fonte: 'F9', tipo: 'Calcolato: media di cinque anni', inp: [2001, 2002, 2003, 2004, 2005].map(a => `e:aer:${a}`)};
+  extra['c:am2'] = {v: m2, nome: 'Aerosol, forzante media', anno: '2021–2025', u: 'W/m²', fonte: 'F9', tipo: 'Calcolato: media di cinque anni', inp: [2021, 2022, 2023, 2024, 2025].map(a => `e:aer:${a}`)};
+  extra['c:ritmo'] = {v: (m2 - m1) / 20 * 100 / get('d:ag_100').v, stima: 1, nome: 'Aerosol, effetto della riduzione', anno: 'dal 2001–2005 al 2021–2025', u: 'Gt CO₂eq/anno', fonte: 'F9', perim: 'Ordine di grandezza. Conta solo quanto il raffreddamento cambia, non quanto vale', tipo: 'Stimato: variazione annua della forzante × 100 anni ÷ AGWP100 della CO₂ (termine di variazione del metodo GWP*)', inp: ['c:am2', 'c:am1', 'd:ag_100']};
   extra['c:crg'] = {v: netto('ghg', Y, 100).v / netto('ghg', PRI, 100).v - 1, nome: 'Gas serra, variazione', anno: `${PRI}–${Y}`, u: '%', fonte: 'F1', tipo: 'Calcolato: prima voce divisa per la seconda, meno 1', inp: [`n:ghg:${Y}:100`, `n:ghg:${PRI}:100`]};
   extra['c:crn'] = {v: netto('net', Y, 100).v / netto('net', PRI, 100).v - 1, stima: 1, nome: 'Bilancio netto, variazione', anno: `${PRI}–${Y}`, u: '%', fonte: 'F9', tipo: 'Stimato: prima voce divisa per la seconda, meno 1', inp: [`n:net:${Y}:100`, `n:net:${PRI}:100`]};
-  extra['c:ver'] = {v: D.erf.sci.v[2018 - PRI] / get('d:ag_100').v, stima: 1, nome: 'Scie degli aerei con il metodo di questa pagina', anno: '2018', u: 'Gt CO₂eq', fonte: 'F9', tipo: 'Stimato: forzante diviso AGWP100', inp: ['e:sci:2018', 'd:ag_100']};
+  extra['c:ver'] = {v: D.erf.sci.v[2018 - PRI] / get('d:ag_100').v, stima: 1, nome: 'Scie degli aerei con il metodo di questa pagina', anno: '2018', u: 'Gt CO₂eq', fonte: 'F9', tipo: 'Stimato: forzante divisa per l\'AGWP100', inp: ['e:sci:2018', 'd:ag_100']};
   const sost = ['so2', 'nox', 'oc', 'nh3', 'bc'];
-  sost.forEach(k => { const d = get('d:sp_' + k), g = get('d:ag_100').v; extra['c:sp_' + k] = {v: d.v / g, lo: d.lo / g, hi: d.hi / g, notaInt: INT90, stima: 1, nome: d.nome.replace(', forzante', ''), anno: '2025', u: 'Gt CO₂eq', fonte: 'F9', perim: d.perim, tipo: 'Stimato: forzante diviso AGWP100 della CO₂', inp: ['d:sp_' + k, 'd:ag_100']}; });
+  sost.forEach(k => { const d = get('d:sp_' + k), g = get('d:ag_100').v; extra['c:sp_' + k] = {v: d.v / g, lo: d.lo / g, hi: d.hi / g, notaInt: INT90, stima: 1, nome: d.nome.replace(', forzante', ''), anno: '2025', u: 'Gt CO₂eq', fonte: 'F9', perim: d.perim, tipo: 'Stimato: forzante divisa per l\'AGWP100 della CO₂', inp: ['d:sp_' + k, 'd:ag_100']}; });
   $('#p-netto').innerHTML = `
-  <div class="blocco"><h2>E se contassimo anche ciò che raffredda?</h2>
+  <div class="blocco"><h2>Quanto scalda e quanto raffredda</h2>
+    <p>La forzante radiativa misura quanta energia in più, o in meno, le attività umane fanno trattenere alla Terra rispetto al 1750. È il bilancio usato dall'IPCC: mette gas e aerosol sulla stessa scala senza dover scegliere un orizzonte di anni.</p>
+    <div id="casc"></div>
+    <div class="anno"><label for="fan">Anno</label><input id="fan" type="range" min="${PRI}" max="${Y}" value="${Y}"><output id="fano" for="fan">${Y}</output></div>
+    <p>Dal ${PRI} il totale è salito da ${num(`e:tot:${PRI}`, 2, '+')} a ${num(`e:tot:${Y}`, 2, '+')} W/m². I gas sono aumentati e il raffreddamento degli aerosol si è ridotto, da ${num(`e:aer:${PRI}`)} a ${num(`e:aer:${Y}`)}. ${chip(`e:tot:${Y}`)}</p>
+    <p><b>Come leggerlo.</b> Non sono emissioni di un anno: ogni barra è l'effetto attuale di ciò che si è accumulato in aria, o vi viene immesso di continuo, dal 1750. Le lineette sono l'intervallo dal 5° al 95° percentile.</p>
+    <p><b>Il metano emesso pesa più della sua barra</b>, ${num('d:sp_ch4', 2, '+')} W/m², perché produce anche ozono e vapore acqueo. ${chip('d:sp_ch4')}</p>
+    <p><b>Cause naturali.</b> Restano fuori dal totale: nel ${Y} il sole vale ${num(`e:sol:${Y}`, 2, '+')} W/m² e i vulcani ${num(`e:vul:${Y}`, 2, '+')}, rispetto alla media di lungo periodo.</p></div>
+  <div class="blocco"><h2>Lo stesso bilancio in CO₂ equivalente</h2>
     <p>Gli aerosol, soprattutto i solfati prodotti bruciando combustibili con zolfo, riflettono la luce del sole. Qui il loro effetto è tradotto in CO₂ equivalente negativa e sottratto ai gas serra.</p>
     <div class="scelte" id="oriz" role="group" aria-label="Orizzonte temporale"><button type="button" data-h="100" aria-pressed="true">A 100 anni</button><button type="button" data-h="20" aria-pressed="false">A 20 anni</button></div>
     <div id="netval"></div></div>
@@ -411,18 +419,32 @@ function nettoTab() {
   <div class="blocco"><h2>Dal ${PRI} a oggi</h2><p id="nettxt">I gas serra sono cresciuti del ${num('c:crg', 0)}, il bilancio netto a 100 anni di circa il ${num('c:crn', 0)}: oltre alle emissioni in aumento, si è ridotto il raffreddamento.</p>
     <div class="graf scorri" id="netgraf"></div><div class="anno"><label for="nan">Anno</label><input id="nan" type="range" min="${PRI}" max="${Y}" value="${Y}"><output id="nano" for="nan">${Y}</output></div><div class="valanno" id="netanno"></div></div>
   <div class="blocco"><h2>Attenzione: meno aerosol vuol dire più riscaldamento</h2>
-    <p>Il segno meno può trarre in inganno. La CO₂ si accumula per secoli, gli aerosol spariscono in pochi giorni: conta quindi se aumentano o diminuiscono. Dall'inizio degli anni 2000 il loro forzante medio è passato da ${num('c:am1')} a ${num('c:am2')} W/m². ${chip('c:am1')}</p>
+    <p>Il segno meno può trarre in inganno. La CO₂ si accumula per secoli, gli aerosol spariscono in pochi giorni: conta quindi se aumentano o diminuiscono. Dall'inizio degli anni 2000 la loro forzante media è passata da ${num('c:am1')} a ${num('c:am2')} W/m². ${chip('c:am1')}</p>
     <p>Con i metodi che guardano alla variazione, questa riduzione equivale a un'emissione <b>positiva</b>, dell'ordine di ${num('c:ritmo', 0, '+')} Gt all'anno. È il motivo per cui ripulire l'aria, necessario per la salute, fa emergere un riscaldamento che prima era nascosto.</p></div>
   <div class="blocco"><h2>Chi raffredda e chi scalda</h2><p>Stima a 100 anni per sostanza emessa, Gt CO₂eq nel 2025, effetti indiretti compresi. Non si somma al bilancio sopra: gli NOx, per esempio, qui agiscono soprattutto riducendo il metano.</p>${barre(sost.sort((a, b) => get('c:sp_' + a).v - get('c:sp_' + b).v).map(k => ({id: 'c:sp_' + k})), {max: 3, min: get('c:sp_so2').v, colore: (r, v) => v < 0 ? 'var(--meno)' : 'var(--piu)', dec: 1})}</div>
   <div class="blocco"><h2>Chi l'ha già fatto</h2><div class="scorri"><table><thead><tr><th>Approccio</th><th class="r">Risultato</th><th>Come leggerlo</th><th>Fonte</th></tr></thead><tbody>
     <tr><td>Concentrazione netta</td><td class="r">${num('d:ee_net', 0)} ppm CO₂eq</td><td>Tutto ciò che è in atmosfera nel 2024, aerosol compresi. È uno stock, non un'emissione annua</td><td>${chip('d:ee_net')}</td></tr>
-    <tr><td>Emissioni «forcing-equivalent»</td><td class="r">${num('d:je_fe', 0)} Gt/anno</td><td>Tutti i forzanti insieme, al 2015. Qui gli aerosol pesano per quanto cambiano da un anno all\'altro, non per quanto raffreddano: il risultato non è quindi confrontabile con il netto sopra</td><td>${chip('d:je_fe')}</td></tr>
+    <tr><td>Emissioni «forcing-equivalent»</td><td class="r">${num('d:je_fe', 0)} Gt/anno</td><td>Tutte le forzanti insieme, al 2015. Qui gli aerosol pesano per quanto cambiano da un anno all\'altro, non per quanto raffreddano: il risultato non è quindi confrontabile con il netto sopra</td><td>${chip('d:je_fe')}</td></tr>
     <tr><td>Aerosol negli scenari a 1,5 °C</td><td class="r">+${num('d:np_aer', 0)} Gt</td><td>Quanto «costa» ridurli dal 2020 al picco di riscaldamento</td><td>${chip('d:np_aer')}</td></tr></tbody></table></div></div>
   <div class="blocco"><h2>Come è calcolato</h2>
-    <p>Una sostanza che resta in aria pochi giorni agisce solo mentre viene emessa. Il suo forzante di un anno si può quindi attribuire alle emissioni di quell'anno e confrontare con l'effetto che 1 Gt di CO₂ accumula in 100 anni (${num('d:ag_100', 4)} W/m² anno) o in 20 (${num('d:ag_20', 4)}). ${chip('d:ag_100')}</p>
+    <p>Una sostanza che resta in aria pochi giorni agisce solo mentre viene emessa. La sua forzante di un anno si può quindi attribuire alle emissioni di quell'anno e confrontare con l'effetto che 1 Gt di CO₂ accumula in 100 anni (${num('d:ag_100', 4)} W/m² anno) o in 20 (${num('d:ag_20', 4)}). ${chip('d:ag_100')}</p>
     <p><b>Verifica.</b> Con questo metodo le scie degli aerei nel 2018 valgono ${num('c:ver')} Gt; il valore pubblicato è ${num('d:le_sci')}. ${chip('d:le_sci')}</p>
     <p><b>Cosa resta fuori.</b> L'albedo dei suoli, perché dipende dalle trasformazioni accumulate nei secoli e non dalle emissioni di un anno. L'ozono, perché la parte dovuta al metano è già nel suo GWP e il resto non si separa bene. I CFC e gli HCFC, regolati dal Protocollo di Montréal, che mancano anche nel totale UNEP dei gas serra.</p>
     <p><b>Intervalli.</b> Dal 5° al 95° percentile. Non comprendono l'incertezza del fattore di conversione della CO₂, che li allargherebbe di circa 1 Gt.</p></div>`;
+  const VOCI = ['co2', 'ch4', 'n2o', 'alo', 'o3', 'h2o', 'nev', 'sci', 'suo', 'ari', 'aci'], MX = 4.5;
+  const casc = y => {
+    const som = (f, id, nome) => { extra[id] = {v: VOCI.reduce((t, k) => t + f(erf(k, y).v), 0), nome, anno: String(y), u: 'W/m²', fonte: 'F9', tipo: 'Calcolato: somma delle voci', inp: VOCI.filter(k => f(erf(k, y).v)).map(k => `e:${k}:${y}`)}; };
+    som(v => Math.max(0, v), `c:cal${y}`, 'Forzanti che scaldano'); som(v => Math.min(0, v), `c:fre${y}`, 'Forzanti che raffreddano');
+    const px = v => `${(Math.max(0, Math.min(MX, v)) / MX * 100).toFixed(2)}%`, gri = [0, 1, 2, 3, 4].map(g => `<s style="left:${px(g)}"></s>`).join(''); let c = 0;
+    const riga = (k, i) => {
+      const d = erf(k, y), tot = k === 'tot', da = tot ? 0 : c, a = da + d.v; if (!tot) c = a;
+      return `<div class="barra"><div>${tot ? '<b>' + d.nome.replace(', forzante', '') + '</b>' : D.erf[k].nome}</div><div class="t">${gri}<i style="left:${px(Math.min(da, a))};width:calc(${px(Math.max(da, a))} - ${px(Math.min(da, a))});background:${tot ? 'var(--ink)' : d.v < 0 ? 'var(--meno)' : 'var(--piu)'}"></i><u style="left:${px(da + d.lo)};width:calc(${px(da + d.hi)} - ${px(da + d.lo)})"></u>${tot ? '' : `<em style="left:${px(a)}"></em>`}</div><div class="val">${num(`e:${k}:${y}`, 2, d.v > 0 ? '+' : '')}<br><span class="nota">${tra(`e:${k}:${y}`, 2)}</span></div>${chip(`e:${k}:${y}`)}</div>`;
+    };
+    $('#fano').textContent = y;
+    $('#casc').innerHTML = `<div class="eroe">${num(`e:tot:${y}`, 2, '+')}<span class="u">W/m² nel ${y} rispetto al 1750, ${tra(`e:tot:${y}`, 2)}</span></div>
+    <p class="nota">Ciò che scalda: ${num(`c:cal${y}`, 2, '+')}. Ciò che raffredda: ${num(`c:fre${y}`)}, di cui ${num(`e:aer:${y}`)} dagli aerosol.</p>
+    <div class="barre conint casc">${[...VOCI, 'tot'].map(riga).join('')}<div class="barra asse" aria-hidden="true"><div></div><div class="t">${[0, 1, 2, 3, 4].map(g => `<span style="left:${px(g)}">${g}${g === 4 ? ' W/m²' : ''}</span>`).join('')}</div><div class="val"></div><span class="chip" style="visibility:hidden">IGCC 2025 ↗</span></div></div>`;
+  };
   let h = 100, a = Y;
   const val = () => {
     const v = ['ghg', 'aer', 'sci', 'nev'].map(k => ({k, d: netto(k, Y, h)})), nt = netto('net', Y, h), mx = v[0].d.v; let c = 0;
@@ -448,7 +470,8 @@ function nettoTab() {
   let anno = () => {};
   $$('#oriz button').forEach(b => b.addEventListener('click', () => { h = +b.dataset.h; $$('#oriz button').forEach(x => x.setAttribute('aria-pressed', x === b)); val(); graf(); }));
   $('#nan').addEventListener('input', e => { a = +e.target.value; anno(); });
-  val(); graf();
+  $('#fan').addEventListener('input', e => casc(+e.target.value));
+  casc(Y); val(); graf();
 }
 
 /* ---------- schede ---------- */

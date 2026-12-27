@@ -23,13 +23,13 @@ Dashboard delle emissioni climalteranti di origine umana, per settore e sottoset
 - JRC, EDGAR 2026: GHG emissions of all world countries, 2026 Report (CC BY 4.0; CO₂ IEA-EDGAR CC BY-NC-ND 4.0): https://edgar.jrc.ec.europa.eu/report_2026
 - Solazzo et al. 2021, incertezze di EDGAR (CC BY 4.0): https://doi.org/10.5194/acp-21-5655-2021
 - Global Carbon Project, Global Carbon Budget 2026 (preprint ESSD)
-- IGCC 2025, forzante radiativo effettivo (CC BY 4.0): https://github.com/ClimateIndicator/data
+- IGCC 2025, forzante radiativa effettiva (CC BY 4.0): https://github.com/ClimateIndicator/data
 - IPCC, AR6 WG1, tabella 7.SM.7, metriche di emissione: https://github.com/chrisroadmap/ar6
 - Per confronto: EEA, Jenkins et al. 2018, npj Climate and Atmospheric Science 2021, Lee et al. 2021 (link nella pagina)
 
 ## Bilancio netto
 
-La scheda «Bilancio netto» converte in CO₂ equivalente aerosol, scie degli aerei e fuliggine sulla neve: forzante dell'anno diviso per l'AGWP della CO₂ a 100 o 20 anni. È una stima della pagina, non un dato pubblicato, e non entra nel totale delle altre schede.
+La scheda «Bilancio netto» mostra prima il bilancio delle forzanti radiative dal 1750 (dati IGCC, metodi IPCC AR6), poi converte in CO₂ equivalente aerosol, scie degli aerei e fuliggine sulla neve: forzante dell'anno divisa per l'AGWP della CO₂ a 100 o 20 anni. La conversione è una stima della pagina, non un dato pubblicato, e non entra nel totale delle altre schede.
 
 ## Incertezza
 

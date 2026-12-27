@@ -82,6 +82,17 @@ tr.tot td{font-weight:650;border-top:1px solid var(--riga2)}
 .conint .val{width:124px}
 #multi>.nota:first-child{margin-top:16px}
 .barre h3{margin:14px 0 0;font-size:15px}
+.casc{gap:0}
+.casc .barra{min-height:44px}
+.casc .t,.casc .barra .t{align-self:stretch;height:auto}
+.casc .barra .t s{top:0;bottom:0;background:var(--riga)}
+.casc .barra .t i{top:calc(50% - 9px);border-radius:3px}
+.casc .t u{position:absolute;top:calc(50% - 5px);height:10px;border:solid var(--ink);border-width:0 1.5px}
+.casc .t u::after{content:"";position:absolute;left:0;right:0;top:4px;height:1.5px;background:var(--ink)}
+.casc .barra:nth-last-child(2) .t u{border-color:var(--ink2)}.casc .barra:nth-last-child(2) .t u::after{background:var(--ink2)}
+.casc .t em{position:absolute;top:calc(50% + 9px);height:calc(100% - 18px);width:1px;background:var(--ink2)}
+.casc .asse{min-height:24px}.casc .asse .t{min-height:20px}.casc .asse .t span{position:absolute;transform:translateX(-50%);font-size:13px;color:var(--ink2);white-space:nowrap}
+.casc .asse .t span:last-child{transform:translateX(-5px)}
 .scelte{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
 .scelte button{border:1px solid var(--riga2);background:none;border-radius:6px;padding:4px 12px;font-size:14px;cursor:pointer}
 .scelte button[aria-pressed=true]{background:var(--ink);color:var(--piano);border-color:var(--ink)}
@@ -115,5 +126,5 @@ dt{color:var(--ink2)}dd{margin:0;overflow-wrap:anywhere}
 .fonte dl{margin:8px 0 10px;grid-template-columns:120px minmax(0,1fr)}
 .defin dt{color:var(--ink);font-weight:600}.defin{grid-template-columns:130px minmax(0,72ch);gap:12px 16px}
 @media (max-width:820px){.due{grid-template-columns:minmax(0,1fr)}.torta{max-width:460px;margin:0 auto;width:100%}}
-@media (max-width:620px){.multipli{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.multipli text{font-size:15px}.conint .val{width:auto}.interr{margin-left:0;width:100%}#p-oggi td .cb{display:none}.d{display:none}#p-fonti .d{display:table-cell;min-width:170px}.graf svg{min-width:640px}.torta{max-width:340px}.eroe .n{font-size:44px}.barra{grid-template-columns:minmax(0,1fr) auto auto}.barra .t{grid-column:1/4;grid-row:2;height:12px}.barra .t i{height:12px}.barra{margin-bottom:6px}.defin,.fonte dl{grid-template-columns:minmax(0,1fr);gap:2px}.defin dd,.fonte dd{margin-bottom:10px}}
+@media (max-width:620px){.multipli{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.multipli text{font-size:15px}.conint .val{width:auto}.interr{margin-left:0;width:100%}#p-oggi td .cb{display:none}.d{display:none}#p-fonti .d{display:table-cell;min-width:170px}.graf svg{min-width:640px}.torta{max-width:340px}.eroe .n{font-size:44px}.barra{grid-template-columns:minmax(0,1fr) auto auto}.barra .t{grid-column:1/4;grid-row:2;height:12px}.barra .t i{height:12px}.barra{margin-bottom:6px}.casc .barra .t{height:18px;align-self:auto}.casc .barra .t i{top:3px;height:12px}.casc .t u{top:4px}.casc .t em{display:none}.casc .asse .chip{display:none}.defin,.fonte dl{grid-template-columns:minmax(0,1fr);gap:2px}.defin dd,.fonte dd{margin-bottom:10px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
